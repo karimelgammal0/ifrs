@@ -2669,16 +2669,21 @@ $('#fab').addEventListener('click',()=>{const t=lastSel; $('#fab').classList.rem
 $('#home').addEventListener('click',()=>{S.view=null;S.chId=null;S.eas=null;S.p=null;S.sub='ov';go('std')});
 $$('nav.bar button').forEach(b=>b.addEventListener('click',()=>{S.view=null;if(b.dataset.tab==='std'&&S.tab==='std'){S.chId=null} if(b.dataset.tab==='eas'&&S.tab==='eas'){S.eas=null} go(b.dataset.tab)}));
 try{
-const xbk=document.getElementById('xbk');
+const xbk=document.getElementById('xbk'),xp=xbk.querySelector('p'),xr=xbk.querySelector('.row');
+const T0=xp.textContent;
 const guard=()=>{try{history.pushState({g:1},'')}catch(e){}};
 guard();
 addEventListener('popstate',()=>{
   if(sheet.classList.contains('open')){closeSheet();guard();return}
-  if(xbk.classList.contains('on')){xbk.classList.remove('on');guard();return}
-  xbk.classList.add('on');guard();
+  if(xbk.classList.contains('on'))return;
+  xp.textContent=T0;xr.style.display='';xbk.classList.add('on');
 });
-document.getElementById('xcancel').onclick=()=>xbk.classList.remove('on');
-document.getElementById('xexit').onclick=()=>{xbk.classList.remove('on');history.go(-2);setTimeout(()=>{try{window.close()}catch(e){}},300)};
+document.getElementById('xcancel').onclick=()=>{xbk.classList.remove('on');guard()};
+document.getElementById('xexit').onclick=()=>{
+  try{window.close()}catch(e){}
+  xp.textContent='اضغط زر الرجوع مرة أخرى للخروج';xr.style.display='none';
+  setTimeout(()=>xbk.classList.remove('on'),2500);
+};
 }catch(e){}
 render();
 })();
