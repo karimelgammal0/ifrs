@@ -32,10 +32,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .en{direction:ltr;text-align:left;font-family:var(--f-en);unicode-bidi:plaintext}
 .num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
 header.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px}
-header.top h1{font-size:1.05rem;margin:0;flex:1;font-weight:700;text-wrap:balance}
+header.top h1{font-size:1.3rem;margin:0;flex:1;font-weight:800;font-family:var(--f-en);direction:ltr;text-align:right;letter-spacing:.01em}
 header.top .sub{font-size:.78rem;color:var(--muted);font-weight:400;display:block}
 main{max-width:760px;margin:0 auto;padding:16px}
-header.top .logo{flex:none;width:80px;height:40px;object-fit:cover;object-position:center;border-radius:8px;border:1px solid var(--line);background:#fff;order:2}
+header.top .logo{flex:none;width:80px;height:40px;padding:0;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:#fff;order:2}
+header.top .logo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 main>button[data-act="backStd"],main>button[data-act="backEas"],main>button[data-act="closeKit"]{position:sticky;top:calc(var(--hh,56px) + 6px);z-index:15;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
 nav.bar{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav.bar button{flex:1;border:0;background:none;padding:8px 4px;border-radius:12px;color:var(--muted);font-weight:600;font-size:.85rem}
@@ -182,7 +183,7 @@ table.t th,table.t td{padding:8px 6px;border-bottom:1px solid var(--line);text-a
 <link rel="manifest" href="manifest.json?v=6"><meta name="theme-color" content="#0e6b5b"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DipIFRS"></head>
 </head>
 <body>
-<header class="top"><h1><span id="ttl">المعايير</span><span class="sub" id="sub"></span></h1><img class="logo" src="icons/icon-192.png" alt="DipIFRS"></header>
+<header class="top"><h1>Dip IFRS</h1><button class="logo" id="home" aria-label="الصفحة الرئيسية"><img src="icons/icon-192.png" alt="DipIFRS"></button></header>
 <main id="main"></main>
 <nav class="bar" aria-label="التنقل">
 <button data-tab="std" aria-current="true">📚 IFRS</button>
@@ -2450,7 +2451,6 @@ function render(){
   else if(S.tab==='eas'){ if(S.eas){const e=EASBY(S.eas);html=viewEas();title=e.tag||('EAS '+e.n);sub=e.ar} else {html=viewEasList();title='المعايير المصرية';sub='معايير المحاسبة المصرية — تحديث 2024'} }
   else if(S.tab==='exam'){title='Exams';sub='اختار المعايير وابدأ بالوقت';html=viewExam();}
   else {title='My Progress';sub='مخزّن على جهازك';html=viewProg();}
-  $('#ttl').textContent=title; $('#sub').textContent=sub;
   m.innerHTML=html;
   syncHH();
   $$('nav.bar button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===S.tab)));
@@ -2533,6 +2533,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const el=e.target.closest('[data-act]'); if(!el) return; if(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='number'){const f=A[el.dataset.act]; if(f) f(el.dataset,el)}});
 $('#fab').addEventListener('click',()=>{const t=lastSel; $('#fab').classList.remove('show'); showText(t)});
+$('#home').addEventListener('click',()=>{S.view=null;S.chId=null;S.eas=null;S.p=null;S.sub='ov';go('std')});
 $$('nav.bar button').forEach(b=>b.addEventListener('click',()=>{S.view=null;if(b.dataset.tab==='std'&&S.tab==='std'){S.chId=null} if(b.dataset.tab==='eas'&&S.tab==='eas'){S.eas=null} go(b.dataset.tab)}));
 render();
 })();
