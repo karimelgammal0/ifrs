@@ -2669,16 +2669,13 @@ $('#fab').addEventListener('click',()=>{const t=lastSel; $('#fab').classList.rem
 $('#home').addEventListener('click',()=>{S.view=null;S.chId=null;S.eas=null;S.p=null;S.sub='ov';go('std')});
 $$('nav.bar button').forEach(b=>b.addEventListener('click',()=>{S.view=null;if(b.dataset.tab==='std'&&S.tab==='std'){S.chId=null} if(b.dataset.tab==='eas'&&S.tab==='eas'){S.eas=null} go(b.dataset.tab)}));
 try{
-const xbk=document.getElementById('xbk');let tm=0,ok=false;
-const push=()=>{try{history.pushState({g:1},'')}catch(e){}};
-push();
-/* Chrome only honours a history entry pushed during a user activation (tap release / click / key), so arm there */
-const arm=()=>{if(ok&&history.state&&history.state.g)return;push();ok=true};
+const xbk=document.getElementById('xbk');let tm=0;
+/* One guard entry only. Chrome honours it only if pushed during a user activation (tap release / click / key). */
+const arm=()=>{if(history.state&&history.state.g)return;try{history.pushState({g:1},'')}catch(e){}};
 ['click','pointerup','touchend','keydown'].forEach(t=>addEventListener(t,arm,true));
 addEventListener('popstate',()=>{
-  ok=false;
-  if(sheet.classList.contains('open')){closeSheet();push();return}
-  /* first back: warn and stay on the base entry, so a second back leaves the app natively */
+  if(sheet.classList.contains('open')){closeSheet();try{history.pushState({g:1},'')}catch(e){}return}
+  /* first back lands on the base entry: warn; a second back then leaves the app natively */
   xbk.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>xbk.classList.remove('on'),2500);
 });
 }catch(e){}
