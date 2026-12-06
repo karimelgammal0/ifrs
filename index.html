@@ -2671,8 +2671,11 @@ $$('nav.bar button').forEach(b=>b.addEventListener('click',()=>{S.view=null;if(b
 try{
 const xbk=document.getElementById('xbk'),xp=xbk.querySelector('p'),xr=xbk.querySelector('.row');
 const T0=xp.textContent;
-const guard=()=>{try{history.pushState({g:1},'')}catch(e){}};
+const guard=()=>{try{if(!(history.state&&history.state.g))history.pushState({g:1},'')}catch(e){}};
 guard();
+/* Android Chrome ignores history entries pushed without a user gesture, so re-arm on every touch */
+addEventListener('pointerdown',guard,true);
+addEventListener('touchstart',guard,true);
 addEventListener('popstate',()=>{
   if(sheet.classList.contains('open')){closeSheet();guard();return}
   if(xbk.classList.contains('on'))return;
@@ -2680,9 +2683,10 @@ addEventListener('popstate',()=>{
 });
 document.getElementById('xcancel').onclick=()=>{xbk.classList.remove('on');guard()};
 document.getElementById('xexit').onclick=()=>{
+  xbk.classList.remove('on');
   try{window.close()}catch(e){}
-  xp.textContent='اضغط زر الرجوع مرة أخرى للخروج';xr.style.display='none';
-  setTimeout(()=>xbk.classList.remove('on'),2500);
+  try{window.open('','_self');window.close()}catch(e){}
+  setTimeout(()=>{xp.textContent='اضغط زر الرجوع مرة أخرى للخروج';xr.style.display='none';xbk.classList.add('on');setTimeout(()=>xbk.classList.remove('on'),2500)},400);
 };
 }catch(e){}
 render();
