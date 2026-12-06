@@ -185,6 +185,10 @@ table.t th,table.t td{padding:8px 6px;border-bottom:1px solid var(--line);text-a
 .pgw{margin:10px 0;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}.pgn{text-align:center;margin-bottom:4px;direction:rtl}.pgi{display:block;width:100%;height:auto;min-height:300px;background:#f4f4f4}.pgi.z{width:230%;max-width:none}
 
 /* ===== Theme toggle ===== */
+table.prog th,table.prog td{text-align:center;vertical-align:middle}
+table.prog td.en{width:100%;padding-inline:4px}
+table.prog td.en .btn{display:block;width:100%;text-align:center;line-height:1.35}
+table.prog th:first-child,table.prog td:first-child{width:2.2em}
 .row:has(>.btn.grow+.btn.grow){flex-wrap:nowrap;align-items:stretch}
 .row:has(>.btn.grow+.btn.grow)>.btn.grow{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35}
 header.top .themebtn{flex:none;order:1;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-size:1.15rem;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .15s,background .2s}
@@ -2424,7 +2428,7 @@ function viewProg(){
   const st=Object.keys(DB.studied).filter(k=>DB.studied[k]).length, mm=Object.values(DB.mem).reduce((a,x)=>a+x.length,0), mt=CH.reduce((a,c)=>a+c.mem.length,0);
   const att=Object.values(DB.mcq), avg=att.length?Math.round(att.reduce((a,m)=>a+pct(m.best,m.total),0)/att.length):0;
   let h='<div class="stack"><div class="card"><div class="row"><div class="grow"><div class="muted small">معايير اتذاكرت</div><div class="score num">'+st+'<span class="muted" style="font-size:1rem"> / '+CH.length+'</span></div></div><div class="grow"><div class="muted small">متوسط أفضل نتائج MCQ</div><div class="score num">'+avg+'%</div></div></div><div class="prog" style="margin-top:8px"><i style="width:'+pct(st,CH.length)+'%"></i></div><div class="small muted" style="margin-top:8px">نقط محفوظة: '+mm+' من '+mt+'</div></div>';
-  h+='<div class="card scroll-x"><table class="t"><thead><tr><th>#</th><th>المعيار</th><th>MCQ</th><th>حفظ</th></tr></thead><tbody>'+CH.map(c=>{const m=DB.mcq[c.id];return '<tr><td class="num">'+c.id+'</td><td class="en"><button class="btn sm ghost" data-act="openCh" data-id="'+c.id+'">'+esc(c.title.length>38?c.title.slice(0,36)+'…':c.title)+'</button></td><td class="num">'+(m?m.best+'/'+m.total:'—')+'</td><td class="num">'+(DB.mem[c.id]||[]).length+'/'+c.mem.length+'</td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<div class="card scroll-x"><table class="t prog"><thead><tr><th>#</th><th>المعيار</th><th>MCQ</th><th>حفظ</th></tr></thead><tbody>'+CH.map(c=>{const m=DB.mcq[c.id];return '<tr><td class="num">'+c.id+'</td><td class="en"><button class="btn sm ghost" data-act="openCh" data-id="'+c.id+'">'+esc(c.title.length>38?c.title.slice(0,36)+'…':c.title)+'</button></td><td class="num">'+(m?m.best+'/'+m.total:'—')+'</td><td class="num">'+(DB.mem[c.id]||[]).length+'/'+c.mem.length+'</td></tr>'}).join('')+'</tbody></table></div>';
   const kv=Object.entries(DB.kit); if(kv.length) h+='<div class="card"><b>أسئلة Exam Kit اللي حليتها</b><div class="small muted" style="margin-top:6px">'+kv.map(([n,r])=>'Q'+n+': '+r.score+'/25').join(' · ')+'</div></div>';
   h+='<div class="card"><b>الترجمة التلقائية خارج Claude</b><div class="small muted" style="margin:6px 0">لو فتحت البرنامج من GitHub أو من الشاشة الرئيسية، الترجمة محتاجة مفتاح API بتاعك من Anthropic. المفتاح بيتخزن على جهازك بس، وكل ترجمة بتتحسب على حسابك.</div><div class="field"><label for="apik">مفتاح API</label><input id="apik" type="password" autocomplete="off" placeholder="sk-ant-..." value="'+esc(apiKey())+'"></div><div class="row" style="margin-top:8px"><button class="btn pri" data-act="saveKey">حفظ</button><button class="btn" data-act="clearKey">مسح</button></div></div>'+
     '<button class="btn" data-act="reset">مسح كل التقدم</button></div>';
