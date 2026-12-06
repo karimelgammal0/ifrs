@@ -2203,7 +2203,7 @@ async function trMcq(q,withExpl){
 }
 function mcqArHtml(q,arr,withExpl){
   const letters='ABCD'; let h='<div class="trq"><div class="trq-q" dir="rtl">'+esc(arr[0]||'')+'</div>';
-  q[1].forEach((o,i)=>{h+='<div class="trq-o'+(i===q[2]?' ok':'')+'" dir="rtl"><span class="L">'+letters[i]+'</span><span>'+esc(arr[1+i]||'')+'</span></div>'});
+  q[1].forEach((o,i)=>{h+='<div class="trq-o'+(withExpl&&i===q[2]?' ok':'')+'" dir="rtl"><span class="L">'+letters[i]+'</span><span>'+esc(arr[1+i]||'')+'</span></div>'});
   if(withExpl&&q[3]) h+='<div class="trq-e" dir="rtl">'+esc(arr[5]||'')+'</div>';
   return h+'</div>';
 }
