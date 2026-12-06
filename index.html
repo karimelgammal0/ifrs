@@ -160,9 +160,9 @@ table.t th,table.t td{padding:8px 6px;border-bottom:1px solid var(--line);text-a
 .trq-o .L{flex:none;font-family:var(--f-num);font-weight:700;color:var(--muted);min-width:1.2em}
 .trq-e{margin-top:4px;color:var(--muted);line-height:1.8}
 
-.chcard .chr{margin-inline-start:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:3.4rem;color:#000;text-align:center}.chcard .chr b{font-family:var(--f-num);font-weight:900;font-size:1.5rem;line-height:1;color:#000}.chcard .chr small{font-weight:800;font-size:.7rem;margin-top:3px;color:#000;direction:rtl}
+.chcard .chr{margin-inline-start:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:3.4rem;color:var(--ink);text-align:center}.chcard .chr b{font-family:var(--f-num);font-weight:900;font-size:1.5rem;line-height:1;color:var(--ink)}.chcard .chr small{font-weight:800;font-size:.7rem;margin-top:3px;color:var(--ink);direction:rtl}
 
-.chcard .chr{direction:ltr;align-items:flex-end;min-width:4.2rem;text-align:right}.chcard .chr b{font-family:var(--f-num);font-weight:900;font-size:.95rem;line-height:1.25;color:#000;white-space:nowrap}
+.chcard .chr{direction:ltr;align-items:flex-end;min-width:4.2rem;text-align:right}.chcard .chr b{font-family:var(--f-num);font-weight:900;font-size:.95rem;line-height:1.25;color:var(--ink);white-space:nowrap}
 .gl-row{padding:5px 0;border-bottom:1px dashed var(--line,#ddd);font-size:.92rem}.gl-row b{font-weight:700;margin-inline-end:4px}
 .gl-row{padding:5px 0;border-bottom:1px dashed #ccc;font-size:.92rem}.gl-row b{font-weight:700;margin-inline-end:4px}
 
@@ -185,6 +185,8 @@ table.t th,table.t td{padding:8px 6px;border-bottom:1px solid var(--line);text-a
 .pgw{margin:10px 0;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}.pgn{text-align:center;margin-bottom:4px;direction:rtl}.pgi{display:block;width:100%;height:auto;min-height:300px;background:#f4f4f4}.pgi.z{width:230%;max-width:none}
 
 /* ===== Theme toggle ===== */
+.row:has(>.btn.grow+.btn.grow){flex-wrap:nowrap;align-items:stretch}
+.row:has(>.btn.grow+.btn.grow)>.btn.grow{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35}
 header.top .themebtn{flex:none;order:1;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-size:1.15rem;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .15s,background .2s}
 header.top .themebtn:active{transform:scale(.92)}
 :root[data-theme="dark"] .inp,:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:var(--surface2);color:var(--ink);border-color:var(--line)}
