@@ -207,6 +207,10 @@ nav.bar button[aria-current="true"]{background:linear-gradient(135deg,var(--acce
 .opt{border-radius:14px;transition:transform .15s var(--ease),border-color .2s var(--ease)}
 .opt:active{transform:scale(.99)}
 .part b{border-radius:8px}
+tr.arr td,tr.arr th{background:var(--accent-soft);color:var(--ink);direction:rtl;text-align:right;font-size:.92rem;font-weight:500;border-top:0}
+tr.arr td.k,tr.arr th.k{font-weight:700}
+.acc summary .sq{display:block;flex:1;min-width:0}.acc summary .sen{display:block}.acc .in .arx{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.acc summary .arq{display:block;direction:rtl;text-align:right;font-family:var(--f-ui);font-weight:500;font-size:.95rem;color:var(--accent);margin-top:4px}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 .rise{animation:rise .42s var(--ease) backwards;animation-delay:calc(var(--i,0)*38ms)}
 @keyframes inFwd{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
@@ -2328,8 +2332,10 @@ function viewKit(n){
 
 
 /* ---------- overview helpers ---------- */
-function cmpTbl(c){return '<div class="card scroll-x"><table class="t cmpt"><thead><tr>'+c.h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+c.r.map(r=>'<tr>'+r.map((x,i)=>'<td'+(i?'':' class="k"')+'>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
-function keyCards(k){return '<div class="stack">'+k.map(x=>'<details class="acc"><summary>'+esc(x[0])+'</summary><div class="in" style="padding-bottom:12px">'+esc(x[1])+'</div></details>').join('')+'</div>'}
+function cmpTbl(c,ar){const n=c.h.length;
+  const arRow=(cells,th)=>'<tr class="arr">'+cells.map((x,i)=>'<'+(th?'th':'td')+(i?'':' class="k"')+'>'+esc(x)+'</'+(th?'th':'td')+'>').join('')+'</tr>';
+  return '<div class="card scroll-x"><table class="t cmpt"><thead><tr>'+c.h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>'+(ar&&ar.h?arRow(ar.h,true):'')+'</thead><tbody>'+c.r.map((r,ri)=>'<tr>'+r.map((x,i)=>'<td'+(i?'':' class="k"')+'>'+esc(x)+'</td>').join('')+'</tr>'+(ar&&ar.r&&ar.r[ri]?arRow(ar.r[ri]):'')).join('')+'</tbody></table></div>'}
+function keyCards(k,ar){return '<div class="stack">'+k.map((x,i)=>{const a=ar&&ar[i];return '<details class="acc"><summary><span class="sq"><span class="sen">'+esc(x[0])+'</span>'+(a?'<span class="arq">'+esc(a[0])+'</span>':'')+'</span></summary><div class="in" style="padding-bottom:12px">'+esc(x[1])+(a?'<div class="arx">'+esc(a[1])+'</div>':'')+'</div></details>'}).join('')+'</div>'}
 function easTwins(id){const l=(window.EAS||[]).filter(e=>e.ifrsCh.includes(id)); if(!l.length) return ''; return '<h2>المقابل في معايير المحاسبة المصرية</h2><div class="stack">'+l.map(e=>'<button class="kitcard" data-act="openEas" data-n="'+e.n+'"><span class="chn">م'+e.n+'</span><span class="grow"><b>EAS '+e.n+' — '+esc(e.ar)+'</b><div class="small muted en">'+esc(e.ifrs)+'</div></span></button>').join('')+'</div>'}
 function subOv(c){
   const x=window.XT&&XT[c.id]; if(!x) return '<div class="note">مفيش نظرة عامة للفصل ده.</div>';
@@ -2338,8 +2344,8 @@ function subOv(c){
   h+='<h2 style="margin-top:4px">1) إيه هو المعيار وبيتكلم عن إيه؟</h2><div class="en-block tr en">'+esc(x.def[0])+'</div>'+(open?'<div class="ar-block">'+esc(x.def[1])+'</div>':'');
   h+='<h2>2) تاريخه ومراحل تطوره</h2><ol class="tl">'+x.hist.map(t=>'<li><b class="num">'+esc(t[0])+'</b><div class="tr en">'+esc(t[1])+'</div>'+(open?'<div class="arx2">'+esc(t[2])+'</div>':'')+'</li>').join('')+'</ol>';
   h+='<h2>3) أهم الاختلافات اللي حصلت</h2><div class="stack">'+x.chg.map(t=>'<div class="mem"><div class="grow"><div class="en tr">'+esc(t[0])+'</div>'+(open?'<div class="arx">'+esc(t[1])+'</div>':'')+'</div></div>').join('')+'</div>';
-  h+='<h2>4) جدول المقارنة بين الوضع السابق والحالي</h2><div class="tr en">'+cmpTbl(x.cmp)+'</div><div id="cmpTr" class="ar-block" hidden></div>';
-  h+='<h2>5) أهم النقط والتعريفات (اضغط تظهر الإجابة)</h2><div class="tr en">'+keyCards(x.key)+'</div><div id="keyTr" class="ar-block" hidden></div>';
+  h+='<h2>4) جدول المقارنة بين الوضع السابق والحالي</h2><div class="tr en">'+cmpTbl(x.cmp,(open&&window.XAR&&XAR[c.id])||null)+'</div>'+((open&&window.XAR&&XAR[c.id])?'':'<div id="cmpTr" class="ar-block" hidden></div>');
+  h+='<h2>5) أهم النقط والتعريفات (اضغط تظهر الإجابة)</h2><div class="tr en">'+keyCards(x.key,(open&&window.XAR&&XAR[c.id]&&XAR[c.id].k)||null)+'</div>'+((open&&window.XAR&&XAR[c.id])?'':'<div id="keyTr" class="ar-block" hidden></div>');
   h+=easTwins(c.id);
   h+='<div class="row" style="margin-top:16px"><button class="btn pri grow" data-act="sub" data-s="learn">الشرح والملخص ←</button></div>';
   return h;
@@ -2550,7 +2556,7 @@ const A={
  sub(d){S.sub=d.s;render();scrollTo(0,0)},
  async trAll(d){const id=+d.id; if(S.showAr[id]){S.showAr[id]=false;keep(()=>render());return} S.showAr[id]=true;keep(()=>render()); const x=window.XT&&XT[id]; if(!x) return;
    const ar=window.XAR&&XAR[id];
-   if(ar){keep(()=>{const c=document.getElementById('cmpTr'),k=document.getElementById('keyTr'); if(c){c.hidden=false;c.dir='rtl';c.innerHTML=cmpTbl({h:ar.h,r:ar.r})} if(k){k.hidden=false;k.dir='rtl';k.innerHTML=keyCards(ar.k)}}); return}
+   if(ar) return;
    const jobs=[['cmpTr','Table: '+x.cmp.h.join(' | ')+'\n'+x.cmp.r.map(r=>r.join(' | ')).join('\n')],['keyTr',x.key.map(k=>'Q: '+k[0]+'\nA: '+k[1]).join('\n\n')]];
    for(const j of jobs){const b=document.getElementById(j[0]); if(!b) continue; keep(()=>{b.hidden=false; b.textContent='بترجم…'}); try{const o=await aiTr(j[1],'t'); keep(()=>{b.textContent=o})}catch(e){keep(()=>{b.innerHTML=fallbackHtml(j[1])})}}},
  async trBook(d,el){const box=el.closest('.in'); const btns=$$('.trp',box).filter(b=>{const o=b.nextElementSibling;return !(o&&!o.hidden&&o.dataset.ok)}); el.disabled=true; el.textContent='بترجم الصفحة كلها…'; for(const b of btns){await A.trPara(b.dataset,b)} el.textContent='تمت الترجمة ✓'; el.disabled=false},
