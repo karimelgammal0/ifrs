@@ -182,10 +182,12 @@ table.t th,table.t td{padding:8px 6px;border-bottom:1px solid var(--line);text-a
 
 .trfab{position:fixed;z-index:56;left:14px;bottom:92px;width:52px;height:52px;border-radius:50%;border:0;background:#0e6b5b;color:#fff;font-size:1.5rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;padding:0}
 .trfab.on{background:#fff;color:#0e6b5b;outline:3px solid #0e6b5b}
+:has(>#runner:not([hidden])) main .trfab,body:has(#runner:not([hidden])) main .trfab{display:none}
 .trfab:active{transform:scale(.94)}
 
 .pgw{margin:10px 0;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}.pgn{text-align:center;margin-bottom:4px;direction:rtl}.pgi{display:block;width:100%;height:auto;min-height:300px;background:#f4f4f4}.pgi.z{width:230%;max-width:none}
 
+.kard{margin-top:6px}.kard>summary{cursor:pointer;padding:4px 0}.kard>.kar{margin-top:4px}
 .ar-block.kar{white-space:pre-line;font-size:.97rem;margin-top:8px}
 /* ===== Theme toggle ===== */
 nav.bar button{white-space:nowrap;font-size:.8rem;padding-inline:2px;letter-spacing:0}
@@ -2129,7 +2131,7 @@ const EASBY=n=>(window.EAS||[]).find(e=>e.n===n);
 const curCh=()=>S.tab==='eas'?chById(100+S.eas):chById(S.chId);
 const BK=window.BOOKS, chById=id=>CH.find(c=>c.id===id), kitBy=n=>BK.kit.find(k=>k.n===n);
 const bookCh=id=>BK.chapters.find(c=>c.n===id)||{roundup:'',quiz:'',answers:''};
-const S={tab:'std',chId:null,eas:null,sub:'ov',p:null,showAr:{},x:{sel:new Set(CH.map(c=>c.id)),mode:'mcq',n:20,shuffle:true,timed:true},run:null};
+const S={kitAr:false,tab:'std',chId:null,eas:null,sub:'ov',p:null,showAr:{},x:{sel:new Set(CH.map(c=>c.id)),mode:'mcq',n:20,shuffle:true,timed:true},run:null};
 const pageOf=n=>n?Math.max(1,(+n)-23):'';
 
 /* ---------- translation ---------- */
@@ -2243,7 +2245,7 @@ function paras(text){
   });
   return out.filter(Boolean);
 }
-function bookText(text,id){ const AR=window.KQAR&&window.KQAR[id]; return paras(text).map((p,i)=>{const a=AR&&AR[i]; return '<div class="para tr"><div class="book">'+esc(p)+'</div>'+(a?'<div class="ar-block kar">'+esc(a)+'</div>':(AR&&a==='')?'':(p.length>25&&!/[\u0600-\u06FF]/.test(p)?'<button class="btn sm ghost trp" data-act="trPara" data-t="'+esc(id+'-'+i)+'">🌐 ترجم الفقرة</button><div class="out" hidden></div>':''))+'</div>'}).join('') }
+function bookText(text,id){ const AR=window.KQAR&&window.KQAR[id]; return paras(text).map((p,i)=>{const a=AR&&AR[i]; return '<div class="para tr"><div class="book">'+esc(p)+'</div>'+(a?'<details class="kard"'+(S.kitAr?' open':'')+'><summary class="small muted">🌐 بالعربي</summary><div class="ar-block kar">'+esc(a)+'</div></details>':(AR&&a==='')?'':(p.length>25&&!/[\u0600-\u06FF]/.test(p)?'<button class="btn sm ghost trp" data-act="trPara" data-t="'+esc(id+'-'+i)+'">🌐 ترجم الفقرة</button><div class="out" hidden></div>':''))+'</div>'}).join('') }
 const PARA_STORE={};
 function bookTextReg(text,key){ paras(text).forEach((p,i)=>PARA_STORE[key+'-'+i]=p); return bookText(text,key) }
 function pct(a,b){return b?Math.round(a/b*100):0}
@@ -2272,6 +2274,7 @@ function viewStd(){
 }
 const SUBS=[['ov','نظرة عامة'],['learn','الشرح والملخص'],['mem','احفظ'],['q','Quiz'],['book','Book Practice'],['mock','Test'],['pdf','PDF']];
 const PGN=[16,20,20,32,14,22,14,14,26,50,20,10,18,20,22,18,16,14,14,12,46,24];
+function kitFab(){const o=S.kitAr,t=o?'إخفاء الترجمة العربية':'ترجم كل النصوص بالعربي';return '<button class="trfab'+(o?' on':'')+'" data-act="kitAr" aria-label="'+t+'" title="'+t+'">🌐</button>'}
 function fab(c,open,act){const t=open?'إخفاء الترجمة العربية':'ترجم كل النصوص بالعربي';return '<button class="trfab'+(open?' on':'')+'" data-act="'+act+'" data-id="'+c.id+'" aria-label="'+t+'" title="'+t+'">🌐</button>'}
 function backBar(act,num,name){return '<div class="stbar"><button class="btn sm" data-act="'+act+'">← Back</button><span class="sttl"><b class="en">'+esc(num)+'</b><span class="nm" dir="auto">'+esc(name)+'</span></span></div>'}
 function viewCh(){
@@ -2343,7 +2346,7 @@ function subMock(c){
 /* kit viewer (not timed) */
 function viewKit(n){
   const k=kitBy(n);
-  let h=backBar('closeKit','Q'+n,k.title)+'<h2 class="en" style="margin:10px 0 2px">Q'+n+' — '+esc(k.title)+'</h2><div class="small muted">25 درجة · Exam Kit ص '+pageOf(k.pq)+' (الإجابة ص '+pageOf(k.pa)+')</div>';
+  let h=kitFab()+backBar('closeKit','Q'+n,k.title)+'<h2 class="en" style="margin:10px 0 2px">Q'+n+' — '+esc(k.title)+'</h2><div class="small muted">25 درجة · Exam Kit ص '+pageOf(k.pq)+' (الإجابة ص '+pageOf(k.pa)+')</div>';
   h+='<div class="row" style="margin:10px 0"><button class="btn pri" data-act="startKit" data-n="'+n+'">ابدأ بالوقت (49 د)</button></div>';
   h+='<h3>السؤال</h3><div class="card">'+bookTextReg(k.q,'k'+n)+'</div><details class="acc" style="margin-top:12px"><summary>الإجابة النموذجية</summary><div class="in">'+bookTextReg(k.a,'ka'+n)+'</div></details>';
   return h;
@@ -2493,7 +2496,7 @@ function wItem(it){
 }
 function runWritten(){
   const R=S.run,raw=R.queue[R.idx],w=wItem(raw); raw.minutes=w.minutes;
-  let h='<div class="rh"><button class="btn sm" data-act="runExit">خروج</button><span class="grow small muted num">'+(R.idx+1)+'/'+R.queue.length+'</span><span class="timer" id="tm">'+fmtT((R.end-Date.now())/1000)+'</span></div><main><h2 class="en" style="margin-top:0">'+esc(w.title)+'</h2><div class="small muted">'+esc(w.ref)+(w.marks?' · '+w.marks+' درجة · 1.95 دقيقة لكل درجة':'')+'</div><div class="card" style="margin-top:10px">'+bookTextReg(w.q,raw.kind==='kit'?w.key:'rw'+w.key)+'</div>';
+  let h=(raw.kind==='kit'?kitFab():'')+'<div class="rh"><button class="btn sm" data-act="runExit">خروج</button><span class="grow small muted num">'+(R.idx+1)+'/'+R.queue.length+'</span><span class="timer" id="tm">'+fmtT((R.end-Date.now())/1000)+'</span></div><main><h2 class="en" style="margin-top:0">'+esc(w.title)+'</h2><div class="small muted">'+esc(w.ref)+(w.marks?' · '+w.marks+' درجة · 1.95 دقيقة لكل درجة':'')+'</div><div class="card" style="margin-top:10px">'+bookTextReg(w.q,raw.kind==='kit'?w.key:'rw'+w.key)+'</div>';
   if(R.show){ h+='<h2>الإجابة النموذجية</h2><div class="card">'+bookTextReg(w.a||'(لا توجد إجابة مستخرجة)',raw.kind==='kit'?'ka'+w.key.slice(1):'rwa'+w.key)+'</div>';
     if(w.marks) h+='<div class="card" style="margin-top:12px"><div class="field"><label for="sc">قيّم نفسك (من '+w.marks+')</label><input id="sc" type="number" min="0" max="'+w.marks+'" value="'+esc(R.score)+'" inputmode="numeric"></div></div>'; }
   h+='</main><div class="rf">'+(R.show?'<button class="btn pri" data-act="wNext">'+(R.idx<R.queue.length-1?'السؤال التالي':'إنهاء')+'</button>':'<button class="btn pri" data-act="wShow">إظهار الإجابة النموذجية</button>')+'</div>';
@@ -2567,6 +2570,7 @@ function keep(fn){
   }
   return out;
 }
+function keep2(){const r=$('#runner'),y=r.scrollTop;renderRun();r.scrollTop=y}
 const A={
  openCh(d){if(+d.id>=100)return A.openEas({n:+d.id-100});S.tab='std';S.chId=+d.id;S.sub='ov';S.view=null;S.p=null;render();scrollTo(0,0)},
  openEas(d){S.tab='eas';S.eas=+d.n;S.sub='ov';S.p=null;render();scrollTo(0,0)},
@@ -2581,6 +2585,7 @@ const A={
  async trBook(d,el){const box=el.closest('.in'); const btns=$$('.trp',box).filter(b=>{const o=b.nextElementSibling;return !(o&&!o.hidden&&o.dataset.ok)}); el.disabled=true; el.textContent='بترجم الصفحة كلها…'; for(const b of btns){await A.trPara(b.dataset,b)} el.textContent='تمت الترجمة ✓'; el.disabled=false},
  pgZ(d,el){el.classList.toggle('z')},
  async pdfOff(d,el){const n=PGN[+d.id-1],c=('0'+d.id).slice(-2),st=$('#pdfst');let ok=0;el.disabled=true;for(let k=1;k<=n;k++){try{const r=await fetch('pdf/'+c+'/'+('0'+k).slice(-2)+'.webp');if(r.ok)ok++}catch(e){}st.textContent='تحميل '+k+' / '+n+'…'}st.textContent=ok===n?'تم ✓ الفصل متاح أوفلاين':'اتحمّل '+ok+' من '+n+' (تأكد من النت وجرب تاني)';el.disabled=false},
+ kitAr(){S.kitAr=!S.kitAr; if(S.run) keep2(); else keep(()=>render())},
  toggleAr(d){S.showAr[d.id]=!S.showAr[d.id];keep(()=>render())},
  studied(d){DB.studied[d.id]=!DB.studied[d.id];save();render()},
  memTog(d){const a=DB.mem[d.id]=DB.mem[d.id]||[],i=+d.i,k=a.indexOf(i);if(k>=0)a.splice(k,1);else a.push(i);save();render()},
