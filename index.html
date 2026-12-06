@@ -2669,16 +2669,17 @@ $('#fab').addEventListener('click',()=>{const t=lastSel; $('#fab').classList.rem
 $('#home').addEventListener('click',()=>{S.view=null;S.chId=null;S.eas=null;S.p=null;S.sub='ov';go('std')});
 $$('nav.bar button').forEach(b=>b.addEventListener('click',()=>{S.view=null;if(b.dataset.tab==='std'&&S.tab==='std'){S.chId=null} if(b.dataset.tab==='eas'&&S.tab==='eas'){S.eas=null} go(b.dataset.tab)}));
 try{
-const xbk=document.getElementById('xbk');let tm=0;
-const guard=()=>{try{if(!(history.state&&history.state.g))history.pushState({g:1},'')}catch(e){}};
-guard();
-/* Android Chrome ignores history entries pushed without a user gesture, so re-arm on every touch */
-addEventListener('pointerdown',guard,true);
-addEventListener('touchstart',guard,true);
+const xbk=document.getElementById('xbk');let tm=0,ok=false;
+const push=()=>{try{history.pushState({g:1},'')}catch(e){}};
+push();
+/* Chrome only honours a history entry pushed during a user activation (tap release / click / key), so arm there */
+const arm=()=>{if(ok&&history.state&&history.state.g)return;push();ok=true};
+['click','pointerup','touchend','keydown'].forEach(t=>addEventListener(t,arm,true));
 addEventListener('popstate',()=>{
-  if(sheet.classList.contains('open')){closeSheet();guard();return}
+  ok=false;
+  if(sheet.classList.contains('open')){closeSheet();push();return}
   /* first back: warn and stay on the base entry, so a second back leaves the app natively */
-  xbk.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>{xbk.classList.remove('on');guard()},2500);
+  xbk.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>xbk.classList.remove('on'),2500);
 });
 }catch(e){}
 render();
