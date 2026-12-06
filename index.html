@@ -112,7 +112,7 @@ details.acc>.in{padding:2px 0 14px}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 8px}.hrow h2{margin:0}.hrow .acts{display:flex;gap:4px}
 .lnk{border:0;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:3px 10px;font-size:.74rem;font-weight:700;min-height:26px;cursor:pointer}
 .chip{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-weight:600;font-size:.86rem;min-height:38px}
-.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);border-width:2px;font-weight:800;box-shadow:0 0 0 2px var(--accent-soft),0 0 12px 1px var(--accent)}
 .field{display:flex;flex-direction:column;gap:6px}
 select,input[type=number]{font:inherit;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px}
 .sheet{position:fixed;inset-inline:0;bottom:0;z-index:60;background:var(--surface);border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:14px 16px calc(16px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto;transform:translateY(110%);transition:transform .22s ease}
@@ -2523,6 +2523,7 @@ function runMock(){
 /* ---------- render ---------- */
 function syncHH(){const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}
 addEventListener('resize',()=>syncHH());
+function jumpChips(){const e=$('.chips.one'); if(!e)return; const c=e.querySelector('.chip[aria-pressed="true"]'); if(!c){e.scrollLeft=0;return} const cr=c.getBoundingClientRect(),er=e.getBoundingClientRect(),rtl=getComputedStyle(e).direction==='rtl'; e.scrollLeft+=rtl?(cr.right-er.right):(cr.left-er.left)}
 function render(){
   const m=$('#main'); let title='IFRS',sub='DipIFRS — 24 معيار';
   let html='';
@@ -2532,7 +2533,7 @@ function render(){
   else {title='My Progress';sub='مخزّن على جهازك';html=viewProg();}
   m.innerHTML=html;
   document.body.classList.toggle('deep',!!((S.tab==='std'&&(S.chId||(S.view&&S.view.kit)))||(S.tab==='eas'&&S.eas)));
-  syncHH();
+  syncHH(); if(S.tab==='exam') jumpChips();
   $$('nav.bar button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===S.tab)));
 }
 (function(){
@@ -2613,7 +2614,7 @@ const A={
  startMcq(d){const c=chById(+d.id);startMcqRun(c.mcq.map((q,i)=>({ch:c.id,i})),Math.ceil(c.mcq.length*1.5),c.title)},
  goExam(){S.tab='exam';render();scrollTo(0,0)},
  xmode(d){S.x.mode=d.m;render()},
- xtog(d){const id=+d.id;S.x.sel.has(id)?S.x.sel.delete(id):S.x.sel.add(id);render()},
+ xtog(d){const id=+d.id;S.x.sel.has(id)?S.x.sel.delete(id):S.x.sel.add(id);const e=$('.chips.one'),x=e?e.scrollLeft:0;render();const e2=$('.chips.one');if(e2)e2.scrollLeft=x},
  xall(){S.x.sel=new Set(CH.map(c=>c.id));render()},xnone(){S.x.sel=new Set();render()},
  xpart(d){S.x.sel=new Set(CH.filter(c=>c.part===d.p).map(c=>c.id));render()},
  xn(d,el){S.x.n=el.value==='all'?'all':+el.value;render()},
