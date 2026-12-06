@@ -2527,21 +2527,36 @@ function render(){
 function go(tab){S.tab=tab;if(tab!=='std'){} render();window.scrollTo(0,0)}
 
 /* ---------- actions ---------- */
+/* keep the reader's place when translation blocks are shown/hidden */
+function keep(fn){
+  const sel='#main h2,#main h3,#main .mem,#main .tr,#main li,#main .en-block,#main summary,#main .card,#main .hint';
+  const hh=(document.querySelector('header.top')||{offsetHeight:56}).offsetHeight;
+  const list=[...document.querySelectorAll(sel)].filter(e=>!e.closest('.ar-block,.arx,.arx2'));
+  let idx=-1,off=0;
+  for(let i=0;i<list.length;i++){const r=list[i].getBoundingClientRect();if(r.bottom>hh+8){idx=i;off=r.top;break}}
+  const out=fn();
+  if(idx>=0){
+    const l2=[...document.querySelectorAll(sel)].filter(e=>!e.closest('.ar-block,.arx,.arx2'));
+    const el=l2[idx];
+    if(el){const d=el.getBoundingClientRect().top-off;if(Math.abs(d)>1)window.scrollBy({top:d,behavior:'instant'})}
+  }
+  return out;
+}
 const A={
  openCh(d){if(+d.id>=100)return A.openEas({n:+d.id-100});S.tab='std';S.chId=+d.id;S.sub='ov';S.view=null;S.p=null;render();scrollTo(0,0)},
  openEas(d){S.tab='eas';S.eas=+d.n;S.sub='ov';S.p=null;render();scrollTo(0,0)},
  backEas(){S.eas=null;render();scrollTo(0,0)},
  backStd(){S.chId=null;S.view=null;render();scrollTo(0,0)},
  sub(d){S.sub=d.s;render();scrollTo(0,0)},
- async trAll(d){const id=+d.id; if(S.showAr[id]){S.showAr[id]=false;render();return} S.showAr[id]=true;render(); const x=window.XT&&XT[id]; if(!x) return;
+ async trAll(d){const id=+d.id; if(S.showAr[id]){S.showAr[id]=false;keep(()=>render());return} S.showAr[id]=true;keep(()=>render()); const x=window.XT&&XT[id]; if(!x) return;
    const ar=window.XAR&&XAR[id];
-   if(ar){const c=document.getElementById('cmpTr'),k=document.getElementById('keyTr'); if(c){c.hidden=false;c.dir='rtl';c.innerHTML=cmpTbl({h:ar.h,r:ar.r})} if(k){k.hidden=false;k.dir='rtl';k.innerHTML=keyCards(ar.k)} return}
+   if(ar){keep(()=>{const c=document.getElementById('cmpTr'),k=document.getElementById('keyTr'); if(c){c.hidden=false;c.dir='rtl';c.innerHTML=cmpTbl({h:ar.h,r:ar.r})} if(k){k.hidden=false;k.dir='rtl';k.innerHTML=keyCards(ar.k)}}); return}
    const jobs=[['cmpTr','Table: '+x.cmp.h.join(' | ')+'\n'+x.cmp.r.map(r=>r.join(' | ')).join('\n')],['keyTr',x.key.map(k=>'Q: '+k[0]+'\nA: '+k[1]).join('\n\n')]];
-   for(const j of jobs){const b=document.getElementById(j[0]); if(!b) continue; b.hidden=false; b.textContent='بترجم…'; try{b.textContent=await aiTr(j[1],'t')}catch(e){b.innerHTML=fallbackHtml(j[1])}}},
+   for(const j of jobs){const b=document.getElementById(j[0]); if(!b) continue; keep(()=>{b.hidden=false; b.textContent='بترجم…'}); try{const o=await aiTr(j[1],'t'); keep(()=>{b.textContent=o})}catch(e){keep(()=>{b.innerHTML=fallbackHtml(j[1])})}}},
  async trBook(d,el){const box=el.closest('.in'); const btns=$$('.trp',box).filter(b=>{const o=b.nextElementSibling;return !(o&&!o.hidden&&o.dataset.ok)}); el.disabled=true; el.textContent='بترجم الصفحة كلها…'; for(const b of btns){await A.trPara(b.dataset,b)} el.textContent='تمت الترجمة ✓'; el.disabled=false},
  pgZ(d,el){el.classList.toggle('z')},
  async pdfOff(d,el){const n=PGN[+d.id-1],c=('0'+d.id).slice(-2),st=$('#pdfst');let ok=0;el.disabled=true;for(let k=1;k<=n;k++){try{const r=await fetch('pdf/'+c+'/'+('0'+k).slice(-2)+'.webp');if(r.ok)ok++}catch(e){}st.textContent='تحميل '+k+' / '+n+'…'}st.textContent=ok===n?'تم ✓ الفصل متاح أوفلاين':'اتحمّل '+ok+' من '+n+' (تأكد من النت وجرب تاني)';el.disabled=false},
- toggleAr(d){S.showAr[d.id]=!S.showAr[d.id];render()},
+ toggleAr(d){S.showAr[d.id]=!S.showAr[d.id];keep(()=>render())},
  studied(d){DB.studied[d.id]=!DB.studied[d.id];save();render()},
  memTog(d){const a=DB.mem[d.id]=DB.mem[d.id]||[],i=+d.i,k=a.indexOf(i);if(k>=0)a.splice(k,1);else a.push(i);save();render()},
  pick(d){S.p.ans[S.p.i]=+d.i;render()},
