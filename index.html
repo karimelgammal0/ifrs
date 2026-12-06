@@ -182,6 +182,49 @@ table.t th,table.t td{padding:8px 6px;border-bottom:1px solid var(--line);text-a
 .trfab:active{transform:scale(.94)}
 
 .pgw{margin:10px 0;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}.pgn{text-align:center;margin-bottom:4px;direction:rtl}.pgi{display:block;width:100%;height:auto;min-height:300px;background:#f4f4f4}.pgi.z{width:230%;max-width:none}
+
+/* ===== Premium polish: cards + screen transitions ===== */
+:root{--shadow:0 1px 2px rgba(19,33,29,.06),0 6px 18px -6px rgba(19,33,29,.14);--shadow-lift:0 2px 4px rgba(19,33,29,.08),0 14px 28px -10px rgba(14,107,91,.28);--ease:cubic-bezier(.22,1,.36,1)}
+header.top{background:color-mix(in srgb,var(--surface) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);view-transition-name:hdr}
+nav.bar{background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);view-transition-name:nav;border-top-color:color-mix(in srgb,var(--line) 70%,transparent)}
+nav.bar button{transition:background .25s var(--ease),color .25s var(--ease),transform .15s var(--ease)}
+nav.bar button:active{transform:scale(.94)}
+nav.bar button[aria-current="true"]{background:linear-gradient(135deg,var(--accent-soft),color-mix(in srgb,var(--accent-soft) 60%,var(--surface)));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent)}
+.card,.chcard,.kitcard{border-radius:18px;border-color:color-mix(in srgb,var(--line) 75%,transparent);background:linear-gradient(160deg,var(--surface),color-mix(in srgb,var(--surface) 90%,var(--accent-soft)));box-shadow:var(--shadow);transition:transform .22s var(--ease),box-shadow .22s var(--ease),border-color .22s var(--ease)}
+.chcard,.kitcard{position:relative;overflow:hidden;padding:14px 16px}
+.chcard::before,.kitcard::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 40%,transparent));opacity:.9}
+.chcard:active,.kitcard:active{transform:scale(.985);box-shadow:var(--shadow-lift);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+@media (hover:hover){.chcard:hover,.kitcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}}
+.chn{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:2px 8px;min-width:2.4ch;text-align:center;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent)}
+.chcard .t{letter-spacing:.005em}
+.pill{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 80%,transparent)}
+.btn{transition:transform .15s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease);border-radius:14px}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 78%,#000));box-shadow:0 6px 16px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
+.seg button{transition:background .2s var(--ease),color .2s var(--ease),transform .15s var(--ease)}
+.seg button:active{transform:scale(.95)}
+.seg button[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 80%,#000));box-shadow:0 4px 12px -4px color-mix(in srgb,var(--accent) 70%,transparent)}
+.opt{border-radius:14px;transition:transform .15s var(--ease),border-color .2s var(--ease)}
+.opt:active{transform:scale(.99)}
+.part b{border-radius:8px}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.rise{animation:rise .42s var(--ease) backwards;animation-delay:calc(var(--i,0)*38ms)}
+@keyframes inFwd{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
+@keyframes inBack{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+@keyframes inTab{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+main.in-fwd{animation:inFwd .32s var(--ease)}main.in-back{animation:inBack .32s var(--ease)}main.in-tab{animation:inTab .3s var(--ease)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.34s;animation-timing-function:var(--ease);mix-blend-mode:normal}
+@keyframes vtOutL{to{opacity:0;transform:translateX(34px) scale(.985)}}
+@keyframes vtInL{from{opacity:0;transform:translateX(-44px) scale(.985)}}
+@keyframes vtOutR{to{opacity:0;transform:translateX(-34px) scale(.985)}}
+@keyframes vtInR{from{opacity:0;transform:translateX(44px) scale(.985)}}
+@keyframes vtOutU{to{opacity:0;transform:translateY(-8px)}}
+@keyframes vtInU{from{opacity:0;transform:translateY(16px)}}
+html[data-dir="fwd"]::view-transition-old(root){animation-name:vtOutL}html[data-dir="fwd"]::view-transition-new(root){animation-name:vtInL}
+html[data-dir="back"]::view-transition-old(root){animation-name:vtOutR}html[data-dir="back"]::view-transition-new(root){animation-name:vtInR}
+html[data-dir="tab"]::view-transition-old(root){animation-name:vtOutU}html[data-dir="tab"]::view-transition-new(root){animation-name:vtInU}
+::view-transition-group(hdr),::view-transition-group(nav){animation-duration:.2s}
+@media (prefers-reduced-motion:reduce){.rise,main.in-fwd,main.in-back,main.in-tab{animation:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}.card,.chcard,.kitcard,.btn{transition:none}}
 </style>
 <link rel="manifest" href="manifest.json?v=6"><meta name="theme-color" content="#0e6b5b"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DipIFRS"></head>
 </head>
@@ -2459,6 +2502,28 @@ function render(){
   syncHH();
   $$('nav.bar button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===S.tab)));
 }
+(function(){
+  const _r=render,_st=window.scrollTo.bind(window);let hold=false,_key=null,_depth=0,_t=0;
+  window.scrollTo=function(){if(hold)return;return _st.apply(null,arguments)};
+  const keyNow=()=>S.tab+'|'+S.chId+'|'+S.eas+'|'+(S.view&&S.view.kit);
+  const depthNow=()=>((S.tab==='std'&&(S.chId||(S.view&&S.view.kit)))||(S.tab==='eas'&&S.eas))?1:0;
+  const stagger=()=>document.querySelectorAll('#main .chcard,#main .kitcard,#main .card').forEach((el,i)=>{if(i<10){el.style.setProperty('--i',i);el.classList.add('rise')}});
+  render=function(){
+    const k=keyNow(),d=depthNow();
+    if(_key===null||k===_key){_key=k;_depth=d;return _r()}
+    const dir=d>_depth?'fwd':d<_depth?'back':'tab';_key=k;_depth=d;
+    const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const run=()=>{_r();_st(0,0);if(!rm)stagger()};
+    if(!rm&&document.startViewTransition){
+      const root=document.documentElement;root.dataset.dir=dir;hold=true;
+      const tr=document.startViewTransition(()=>{try{run()}finally{hold=false}});
+      tr.finished.finally(()=>{hold=false;delete root.dataset.dir});
+      return;
+    }
+    run();
+    if(!rm){const m=document.getElementById('main');m.classList.remove('in-fwd','in-back','in-tab');void m.offsetWidth;m.classList.add('in-'+dir);clearTimeout(_t);_t=setTimeout(()=>m.classList.remove('in-fwd','in-back','in-tab'),400)}
+  };
+})();
 function go(tab){S.tab=tab;if(tab!=='std'){} render();window.scrollTo(0,0)}
 
 /* ---------- actions ---------- */
