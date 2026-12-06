@@ -143,7 +143,7 @@ table.t th,table.t td{padding:8px 6px;border-bottom:1px solid var(--line);text-a
 .kitcard{display:flex;gap:10px;align-items:center;width:100%;text-align:start;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px}
 .dlg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
 .dlg .card{max-width:420px;width:100%}
-.xbk{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}.xbk.on{display:flex}.xbx{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:320px;width:100%;text-align:center}.xbx p{margin:0 0 14px;font-weight:700}.xbx .row{display:flex;gap:8px}.xbx .btn{flex:1}
+.xbk{position:fixed;inset-inline:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:90;background:#222;color:#fff;border-radius:14px;padding:12px 16px;text-align:center;font-weight:700;opacity:0;pointer-events:none;transition:opacity .15s}.xbk.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
 
 .chcard{direction:ltr}.chcard .ar{direction:rtl;text-align:left;font-size:.92rem;margin-top:2px;color:var(--ink)}
@@ -265,7 +265,7 @@ html[data-dir="tab"]::view-transition-old(root){animation-name:vtOutU}html[data-
 <button data-tab="exam" aria-current="false">📝 Exams</button>
 <button data-tab="prog" aria-current="false">📈 My Progress</button>
 </nav>
-<div class="xbk" id="xbk"><div class="xbx" role="alertdialog" aria-label="خروج"><p>هل تريد الخروج من البرنامج؟</p><div class="row"><button class="btn" id="xcancel">إلغاء</button><button class="btn" id="xexit">خروج</button></div></div></div>
+<div class="xbk" id="xbk" role="status">اضغط رجوع مرة أخرى للخروج</div>
 <div class="sheet" id="sheet" role="dialog" aria-label="ترجمة"></div>
 <div class="fab" id="fab"><button class="btn pri">🌐 ترجم الجزء المظلل</button></div>
 <div class="runner" id="runner" hidden></div>
@@ -2669,8 +2669,7 @@ $('#fab').addEventListener('click',()=>{const t=lastSel; $('#fab').classList.rem
 $('#home').addEventListener('click',()=>{S.view=null;S.chId=null;S.eas=null;S.p=null;S.sub='ov';go('std')});
 $$('nav.bar button').forEach(b=>b.addEventListener('click',()=>{S.view=null;if(b.dataset.tab==='std'&&S.tab==='std'){S.chId=null} if(b.dataset.tab==='eas'&&S.tab==='eas'){S.eas=null} go(b.dataset.tab)}));
 try{
-const xbk=document.getElementById('xbk'),xp=xbk.querySelector('p'),xr=xbk.querySelector('.row');
-const T0=xp.textContent;
+const xbk=document.getElementById('xbk');let tm=0;
 const guard=()=>{try{if(!(history.state&&history.state.g))history.pushState({g:1},'')}catch(e){}};
 guard();
 /* Android Chrome ignores history entries pushed without a user gesture, so re-arm on every touch */
@@ -2678,16 +2677,9 @@ addEventListener('pointerdown',guard,true);
 addEventListener('touchstart',guard,true);
 addEventListener('popstate',()=>{
   if(sheet.classList.contains('open')){closeSheet();guard();return}
-  if(xbk.classList.contains('on'))return;
-  xp.textContent=T0;xr.style.display='';xbk.classList.add('on');
+  /* first back: warn and stay on the base entry, so a second back leaves the app natively */
+  xbk.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>{xbk.classList.remove('on');guard()},2500);
 });
-document.getElementById('xcancel').onclick=()=>{xbk.classList.remove('on');guard()};
-document.getElementById('xexit').onclick=()=>{
-  xbk.classList.remove('on');
-  try{window.close()}catch(e){}
-  try{window.open('','_self');window.close()}catch(e){}
-  setTimeout(()=>{xp.textContent='اضغط زر الرجوع مرة أخرى للخروج';xr.style.display='none';xbk.classList.add('on');setTimeout(()=>xbk.classList.remove('on'),2500)},400);
-};
 }catch(e){}
 render();
 })();
