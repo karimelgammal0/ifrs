@@ -2535,15 +2535,16 @@ function go(tab){S.tab=tab;if(tab!=='std'){} render();window.scrollTo(0,0)}
 /* ---------- actions ---------- */
 /* keep the reader's place when translation blocks are shown/hidden */
 function keep(fn){
-  const sel='#main h2,#main h3,#main .mem,#main .tr,#main li,#main .en-block,#main summary,#main .card,#main .hint';
-  const hh=(document.querySelector('header.top')||{offsetHeight:56}).offsetHeight;
-  const list=[...document.querySelectorAll(sel)].filter(e=>!e.closest('.ar-block,.arx,.arx2'));
-  let idx=-1,off=0;
-  for(let i=0;i<list.length;i++){const r=list[i].getBoundingClientRect();if(r.bottom>hh+8){idx=i;off=r.top;break}}
+  const sel='#main h2,#main h3,#main .mem,#main .tr,#main li,#main .en-block,#main summary,#main tr:not(.arr),#main details.acc,#main .hint';
+  const cand=()=>[...document.querySelectorAll(sel)].filter(e=>!e.closest('.ar-block,.arx,.arx2,.arr,.arq'));
+  let hh=(document.querySelector('header.top')||{offsetHeight:56}).offsetHeight;
+  const sg=document.querySelector('#main .seg');
+  if(sg){const r=sg.getBoundingClientRect();if(r.top<hh+120&&r.top>-5)hh=Math.max(hh,r.bottom)}
+  const y=hh+12,list=cand();let idx=-1,off=0;
+  for(let i=0;i<list.length;i++){const r=list[i].getBoundingClientRect();if(r.top<=y&&r.bottom>=y){idx=i;off=r.top}else if(r.top>y){if(idx<0){idx=i;off=r.top}break}}
   const out=fn();
   if(idx>=0){
-    const l2=[...document.querySelectorAll(sel)].filter(e=>!e.closest('.ar-block,.arx,.arx2'));
-    const el=l2[idx];
+    const el=cand()[idx];
     if(el){const d=el.getBoundingClientRect().top-off;if(Math.abs(d)>1)window.scrollBy({top:d,behavior:'instant'})}
   }
   return out;
