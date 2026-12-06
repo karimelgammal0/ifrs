@@ -143,6 +143,7 @@ table.t th,table.t td{padding:8px 6px;border-bottom:1px solid var(--line);text-a
 .kitcard{display:flex;gap:10px;align-items:center;width:100%;text-align:start;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px}
 .dlg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
 .dlg .card{max-width:420px;width:100%}
+.xbk{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}.xbk.on{display:flex}.xbx{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:320px;width:100%;text-align:center}.xbx p{margin:0 0 14px;font-weight:700}.xbx .row{display:flex;gap:8px}.xbx .btn{flex:1}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
 
 .chcard{direction:ltr}.chcard .ar{direction:rtl;text-align:left;font-size:.92rem;margin-top:2px;color:var(--ink)}
@@ -264,6 +265,7 @@ html[data-dir="tab"]::view-transition-old(root){animation-name:vtOutU}html[data-
 <button data-tab="exam" aria-current="false">📝 Exams</button>
 <button data-tab="prog" aria-current="false">📈 My Progress</button>
 </nav>
+<div class="xbk" id="xbk"><div class="xbx" role="alertdialog" aria-label="خروج"><p>هل تريد الخروج من البرنامج؟</p><div class="row"><button class="btn" id="xcancel">إلغاء</button><button class="btn" id="xexit">خروج</button></div></div></div>
 <div class="sheet" id="sheet" role="dialog" aria-label="ترجمة"></div>
 <div class="fab" id="fab"><button class="btn pri">🌐 ترجم الجزء المظلل</button></div>
 <div class="runner" id="runner" hidden></div>
@@ -2666,6 +2668,18 @@ $('#fab').addEventListener('click',()=>{const t=lastSel; $('#fab').classList.rem
 })();
 $('#home').addEventListener('click',()=>{S.view=null;S.chId=null;S.eas=null;S.p=null;S.sub='ov';go('std')});
 $$('nav.bar button').forEach(b=>b.addEventListener('click',()=>{S.view=null;if(b.dataset.tab==='std'&&S.tab==='std'){S.chId=null} if(b.dataset.tab==='eas'&&S.tab==='eas'){S.eas=null} go(b.dataset.tab)}));
+try{
+const xbk=document.getElementById('xbk');
+const guard=()=>{try{history.pushState({g:1},'')}catch(e){}};
+guard();
+addEventListener('popstate',()=>{
+  if(sheet.classList.contains('open')){closeSheet();guard();return}
+  if(xbk.classList.contains('on')){xbk.classList.remove('on');guard();return}
+  xbk.classList.add('on');guard();
+});
+document.getElementById('xcancel').onclick=()=>xbk.classList.remove('on');
+document.getElementById('xexit').onclick=()=>{xbk.classList.remove('on');history.go(-2);setTimeout(()=>{try{window.close()}catch(e){}},300)};
+}catch(e){}
 render();
 })();
 </script>
