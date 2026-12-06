@@ -2162,7 +2162,7 @@ async function aiTr(text,kind,ctx){
   const out=(r&&r.text||'').trim(); if(!out) throw new Error('empty');
   DB.tr[key]=out; const ks=Object.keys(DB.tr); if(ks.length>400) delete DB.tr[ks[0]]; save(); return out;
 }
-function errMsg(e){return e&&e.message==='na'?'الترجمة التلقائية مش متاحة هنا. افتح تبويب «My Progress» وضيف مفتاح API للترجمة، أو افتح البرنامج من رابط Claude. القاموس الداخلي لسه شغال.':(e&&e.code==='api'?'مفتاح API غلط أو مش شغال. راجعه في تبويب «My Progress».':(e&&e.code==='rate_limited'?'كتير طلبات ورا بعض، استنى لحظة وجرّب تاني.':'تعذرت الترجمة، جرّب تاني.'))}
+function errMsg(e){return e&&e.message==='na'?'الترجمة التلقائية للنصوص الجديدة مش متاحة. القاموس الداخلي والترجمات الجاهزة لسه شغالين.':(e&&e.code==='api'?'الترجمة التلقائية مش شغالة دلوقتي. القاموس الداخلي لسه شغال.':(e&&e.code==='rate_limited'?'كتير طلبات ورا بعض، استنى لحظة وجرّب تاني.':'تعذرت الترجمة، جرّب تاني.'))}
 const sheet=$('#sheet');
 function openSheet(html){sheet.innerHTML=html+'<div class="row" style="margin-top:12px"><button class="btn grow" data-act="closeSheet">إغلاق</button></div>';sheet.classList.add('open')}
 function closeSheet(){sheet.classList.remove('open')}
@@ -2430,8 +2430,7 @@ function viewProg(){
   let h='<div class="stack"><div class="card"><div class="row"><div class="grow"><div class="muted small">معايير اتذاكرت</div><div class="score num">'+st+'<span class="muted" style="font-size:1rem"> / '+CH.length+'</span></div></div><div class="grow"><div class="muted small">متوسط أفضل نتائج MCQ</div><div class="score num">'+avg+'%</div></div></div><div class="prog" style="margin-top:8px"><i style="width:'+pct(st,CH.length)+'%"></i></div><div class="small muted" style="margin-top:8px">نقط محفوظة: '+mm+' من '+mt+'</div></div>';
   h+='<div class="card scroll-x"><table class="t ptbl"><thead><tr><th>#</th><th>المعيار</th><th>MCQ</th><th>حفظ</th></tr></thead><tbody>'+CH.map(c=>{const m=DB.mcq[c.id];return '<tr><td class="num">'+c.id+'</td><td class="en"><button class="btn sm ghost" data-act="openCh" data-id="'+c.id+'">'+esc(c.title.length>38?c.title.slice(0,36)+'…':c.title)+'</button></td><td class="num">'+(m?m.best+'/'+m.total:'—')+'</td><td class="num">'+(DB.mem[c.id]||[]).length+'/'+c.mem.length+'</td></tr>'}).join('')+'</tbody></table></div>';
   const kv=Object.entries(DB.kit); if(kv.length) h+='<div class="card"><b>أسئلة Exam Kit اللي حليتها</b><div class="small muted" style="margin-top:6px">'+kv.map(([n,r])=>'Q'+n+': '+r.score+'/25').join(' · ')+'</div></div>';
-  h+='<div class="card"><b>الترجمة التلقائية خارج Claude</b><div class="small muted" style="margin:6px 0">لو فتحت البرنامج من GitHub أو من الشاشة الرئيسية، الترجمة محتاجة مفتاح API بتاعك من Anthropic. المفتاح بيتخزن على جهازك بس، وكل ترجمة بتتحسب على حسابك.</div><div class="field"><label for="apik">مفتاح API</label><input id="apik" type="password" autocomplete="off" placeholder="sk-ant-..." value="'+esc(apiKey())+'"></div><div class="row" style="margin-top:8px"><button class="btn pri" data-act="saveKey">حفظ</button><button class="btn" data-act="clearKey">مسح</button></div></div>'+
-    '<button class="btn" data-act="reset">مسح كل التقدم</button></div>';
+  h+='<button class="btn" data-act="reset">مسح كل التقدم</button></div>';
   return h;
 }
 
