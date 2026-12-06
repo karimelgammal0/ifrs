@@ -2493,8 +2493,8 @@ function wItem(it){
 }
 function runWritten(){
   const R=S.run,raw=R.queue[R.idx],w=wItem(raw); raw.minutes=w.minutes;
-  let h='<div class="rh"><button class="btn sm" data-act="runExit">خروج</button><span class="grow small muted num">'+(R.idx+1)+'/'+R.queue.length+'</span><span class="timer" id="tm">'+fmtT((R.end-Date.now())/1000)+'</span></div><main><h2 class="en" style="margin-top:0">'+esc(w.title)+'</h2><div class="small muted">'+esc(w.ref)+(w.marks?' · '+w.marks+' درجة · 1.95 دقيقة لكل درجة':'')+'</div><div class="card" style="margin-top:10px">'+bookTextReg(w.q,'rw'+w.key)+'</div>';
-  if(R.show){ h+='<h2>الإجابة النموذجية</h2><div class="card">'+bookTextReg(w.a||'(لا توجد إجابة مستخرجة)','rwa'+w.key)+'</div>';
+  let h='<div class="rh"><button class="btn sm" data-act="runExit">خروج</button><span class="grow small muted num">'+(R.idx+1)+'/'+R.queue.length+'</span><span class="timer" id="tm">'+fmtT((R.end-Date.now())/1000)+'</span></div><main><h2 class="en" style="margin-top:0">'+esc(w.title)+'</h2><div class="small muted">'+esc(w.ref)+(w.marks?' · '+w.marks+' درجة · 1.95 دقيقة لكل درجة':'')+'</div><div class="card" style="margin-top:10px">'+bookTextReg(w.q,raw.kind==='kit'?w.key:'rw'+w.key)+'</div>';
+  if(R.show){ h+='<h2>الإجابة النموذجية</h2><div class="card">'+bookTextReg(w.a||'(لا توجد إجابة مستخرجة)',raw.kind==='kit'?'ka'+w.key.slice(1):'rwa'+w.key)+'</div>';
     if(w.marks) h+='<div class="card" style="margin-top:12px"><div class="field"><label for="sc">قيّم نفسك (من '+w.marks+')</label><input id="sc" type="number" min="0" max="'+w.marks+'" value="'+esc(R.score)+'" inputmode="numeric"></div></div>'; }
   h+='</main><div class="rf">'+(R.show?'<button class="btn pri" data-act="wNext">'+(R.idx<R.queue.length-1?'السؤال التالي':'إنهاء')+'</button>':'<button class="btn pri" data-act="wShow">إظهار الإجابة النموذجية</button>')+'</div>';
   return h;
