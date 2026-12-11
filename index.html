@@ -186,8 +186,12 @@ table.t th,table.t td{padding:8px 6px;border-bottom:1px solid var(--line);text-a
 .wpop.below::after{bottom:auto;top:-6px;border-top:0;border-bottom:6px solid #0e6b5b}
 .wpop.none.below::after{border-bottom-color:#555}
 
-.trfab{position:fixed;z-index:56;left:14px;bottom:92px;width:52px;height:52px;border-radius:50%;border:0;background:#0e6b5b;color:#fff;font-size:1.5rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;padding:0}
-.trfab.on{background:#fff;color:#0e6b5b;outline:3px solid #0e6b5b}
+.trfab{position:fixed;z-index:56;left:14px;bottom:92px;width:52px;height:52px;border-radius:50%;border:0;background:#d9e6fc;color:#1a56c4;font-size:1.5rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;padding:0}
+.trfab{border-radius:14px}
+.trfab .tri{position:relative;display:block;width:34px;height:30px;font-style:normal}
+.trfab .tri b{position:absolute;left:0;top:0;font-size:21px;font-weight:700;line-height:1}
+.trfab .tri i{position:absolute;right:0;bottom:0;font-size:17px;font-weight:700;font-style:normal;line-height:1;font-family:Arial,sans-serif}
+.trfab.on{background:#1a56c4;color:#fff;outline:0}
 :has(>#runner:not([hidden])) main .trfab,body:has(#runner:not([hidden])) main .trfab{display:none}
 .trfab:active{transform:scale(.94)}
 
@@ -2284,8 +2288,8 @@ function viewStd(){
 }
 const SUBS=[['ov','نظرة عامة'],['learn','الشرح والملخص'],['mem','احفظ'],['q','Quiz'],['book','Book Practice'],['mock','Test'],['pdf','PDF']];
 const PGN=[16,20,20,32,14,22,14,14,26,50,20,10,18,20,22,18,16,14,14,12,46,24];
-function kitFab(){const o=S.kitAr,t=o?'إخفاء الترجمة العربية':'ترجم كل النصوص بالعربي';return '<button class="trfab'+(o?' on':'')+'" data-act="kitAr" aria-label="'+t+'" title="'+t+'">🌐</button>'}
-function fab(c,open,act){const t=open?'إخفاء الترجمة العربية':'ترجم كل النصوص بالعربي';return '<button class="trfab'+(open?' on':'')+'" data-act="'+act+'" data-id="'+c.id+'" aria-label="'+t+'" title="'+t+'">🌐</button>'}
+function kitFab(){const o=S.kitAr,t=o?'إخفاء الترجمة العربية':'ترجم كل النصوص بالعربي';return '<button class="trfab'+(o?' on':'')+'" data-act="kitAr" aria-label="'+t+'" title="'+t+'"><span class="tri"><b>文</b><i>A</i></span></button>'}
+function fab(c,open,act){const t=open?'إخفاء الترجمة العربية':'ترجم كل النصوص بالعربي';return '<button class="trfab'+(open?' on':'')+'" data-act="'+act+'" data-id="'+c.id+'" aria-label="'+t+'" title="'+t+'"><span class="tri"><b>文</b><i>A</i></span></button>'}
 function backBar(act,num,name){return '<div class="stbar"><button class="btn sm" data-act="'+act+'">← Back</button><span class="sttl"><b class="en">'+esc(num)+'</b><span class="nm" dir="auto">'+esc(name)+'</span></span></div>'}
 function viewCh(){
   const c=chById(S.chId); if(!c) return '';
@@ -2372,7 +2376,7 @@ function easTwins(id){const l=(window.EAS||[]).filter(e=>e.ifrsCh.includes(id));
 function subOv(c){
   const x=window.XT&&XT[c.id]; if(!x) return '<div class="note">مفيش نظرة عامة للفصل ده.</div>';
   const open=S.showAr[c.id];
-  let h='<button class="trfab'+(open?' on':'')+'" data-act="trAll" data-id="'+c.id+'" aria-label="'+(open?'إخفاء الترجمة العربية':'ترجم كل النصوص بالعربي')+'" title="'+(open?'إخفاء الترجمة العربية':'ترجم كل النصوص بالعربي')+'">🌐</button><div class="hint">اضغط أي كلمة إنجليزي تترجمها. وظلل جملة لترجمتها في بوب أب.</div>';
+  let h='<button class="trfab'+(open?' on':'')+'" data-act="trAll" data-id="'+c.id+'" aria-label="'+(open?'إخفاء الترجمة العربية':'ترجم كل النصوص بالعربي')+'" title="'+(open?'إخفاء الترجمة العربية':'ترجم كل النصوص بالعربي')+'"><span class="tri"><b>文</b><i>A</i></span></button><div class="hint">اضغط أي كلمة إنجليزي تترجمها. وظلل جملة لترجمتها في بوب أب.</div>';
   h+='<h2 style="margin-top:4px">1) إيه هو المعيار وبيتكلم عن إيه؟</h2><div class="en-block tr en">'+esc(x.def[0])+'</div>'+(open?'<div class="ar-block">'+esc(x.def[1])+'</div>':'');
   h+='<h2>2) تاريخه ومراحل تطوره</h2><ol class="tl">'+x.hist.map(t=>'<li><b class="num">'+esc(t[0])+'</b><div class="tr en">'+esc(t[1])+'</div>'+(open?'<div class="arx2">'+esc(t[2])+'</div>':'')+'</li>').join('')+'</ol>';
   h+='<h2>3) أهم الاختلافات اللي حصلت</h2><div class="stack">'+x.chg.map(t=>'<div class="mem"><div class="grow"><div class="en tr">'+esc(t[0])+'</div>'+(open?'<div class="arx">'+esc(t[1])+'</div>':'')+'</div></div>').join('')+'</div>';
