@@ -2547,7 +2547,7 @@ function dateFields(v){
     const Y=+y,M=+m,D=+d,dt=new Date(Y,M-1,D),ok=Y>=2020&&Y<=2100&&M>=1&&M<=12&&D>=1&&dt.getMonth()===M-1&&dt.getDate()===D;
     ids.forEach(i=>{const e=document.getElementById(i);if(e)e.style.borderColor=ok?'':'#b3261e'});
     if(!ok)return;
-    DB.plan=DB.plan||{};DB.plan.date=Y+'-'+('0'+M).slice(-2)+'-'+('0'+D).slice(-2);save();render();
+    DB.plan=DB.plan||{};const nd=Y+'-'+('0'+M).slice(-2)+'-'+('0'+D).slice(-2);if(DB.plan.date===nd)return;DB.plan.date=nd;save();setTimeout(render,0);
   }
   document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.pd)return;
     t.value=t.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').slice(0,lens[t.id]);
