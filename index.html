@@ -116,7 +116,7 @@ details.acc>.in{padding:2px 0 14px}
 .btn[aria-pressed="true"]{border-color:var(--accent);border-width:2px;color:var(--accent);font-weight:800;box-shadow:0 0 0 2px var(--accent-soft),0 0 12px 1px var(--accent)}
 .lnk[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent),0 0 10px 1px var(--accent)}
 .field{display:flex;flex-direction:column;gap:6px}
-select,input[type=number]{font:inherit;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px}
+select,input[type=number],input[type=date]{font:inherit;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px}
 .sheet{position:fixed;inset-inline:0;bottom:0;z-index:60;background:var(--surface);border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:14px 16px calc(16px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto;transform:translateY(110%);transition:transform .22s ease}
 .sheet.open{transform:none}
 .sheet .w{font-family:var(--f-en);direction:ltr;font-weight:700;font-size:1.25rem}
@@ -2128,6 +2128,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const LS='dipifr-study-v1';
 let DB={studied:{},mcq:{},mem:{},kit:{},mock:{},quiz:{},tr:{},wrong:{}};
 try{const r=localStorage.getItem(LS);if(r)DB=Object.assign(DB,JSON.parse(r));}catch(e){}
+srInit();
 function save(){try{localStorage.setItem(LS,JSON.stringify(DB));}catch(e){}}
 (function(){
   if(window.XQ) Object.keys(XQ).forEach(id=>{const c=CH.find(x=>x.id===+id); if(c) XQ[id].forEach(q=>c.mcq.push(q));});
@@ -2272,7 +2273,7 @@ function chBadge(c){
 
 /* ---------- views ---------- */
 function viewStd(){
-  let h='';
+  let h=coachBanner();
   ['A','B','C','D'].forEach(p=>{
     h+='<div class="part"><b>'+p+'</b><span>'+esc(PARTS_AR[p])+'</span></div><div class="stack">';
     CH.filter(c=>c.part===p).forEach(c=>{
@@ -2443,11 +2444,70 @@ function viewExam(){
   return h;
 }
 
+/* ---------- coach: spaced repetition, weak spots, exam plan ---------- */
+const SR_STEPS=[1,3,7,14,30];
+function dayN(t){const d=new Date(t);return Math.floor((t-d.getTimezoneOffset()*6e4)/864e5)}
+function todayN(){return dayN(Date.now())}
+function srInit(){DB.sr=DB.sr||{};DB.stat=DB.stat||{};
+  Object.entries(DB.wrong||{}).forEach(([c,a])=>a.forEach(i=>{const k=c+':'+i;if(!DB.sr[k])DB.sr[k]={s:0,d:todayN()}}))}
+function srRec(ch,i,ok){
+  srInit();const st=DB.stat[ch]=DB.stat[ch]||{r:0,t:0};st.t++;if(ok)st.r++;
+  const k=ch+':'+i,e=DB.sr[k],t=todayN();
+  if(!ok){DB.sr[k]={s:0,d:t+SR_STEPS[0]};return}
+  if(e&&e.d<=t){const n=e.s+1;if(n>=SR_STEPS.length)delete DB.sr[k];else DB.sr[k]={s:n,d:t+SR_STEPS[n]}}
+}
+function srDue(){const t=todayN();return Object.entries(DB.sr||{}).filter(([k,e])=>e.d<=t).map(([k])=>{const a=k.split(':').map(Number);return {ch:a[0],i:a[1]}}).filter(x=>{const c=chById(x.ch);return c&&c.mcq&&c.mcq[x.i]})}
+function planInfo(){
+  const p=DB.plan;if(!p||!p.date)return null;
+  const ex=dayN(new Date(p.date+'T12:00:00').getTime()),left=ex-todayN();
+  const un=CH.filter(c=>!c.eas&&!DB.studied[c.id]).sort((a,b)=>a.id-b.id);
+  const buf=left>14?7:0,days=Math.max(1,left-buf),per=un.length?Math.ceil(un.length/days):0,mins=p.mins||60;
+  return {left,un,per,mins,today:left>0?un.slice(0,per):[],revWeek:left>0&&left<=7,need:per*45};
+}
+function coachBanner(){
+  const due=srDue().length,pl=planInfo();if(!due&&!pl)return '';
+  let h='<div class="card" style="margin-bottom:12px"><div class="row" style="align-items:center">';
+  if(pl)h+='<div class="grow"><div class="small muted">باقي على الامتحان</div><div class="score num">'+(pl.left>0?pl.left+' <span class="muted" style="font-size:1rem">يوم</span>':(pl.left===0?'النهارده 🎯':'عدّى'))+'</div></div>';
+  if(due)h+='<button class="btn pri" data-act="srStart">🔁 مراجعة اليوم ('+due+')</button>';
+  return h+'</div></div>';
+}
+function coachCard(){
+  const due=srDue(),pl=planInfo(),t=todayN();
+  let h='<div class="card"><b>🔁 مراجعة اليوم</b>';
+  const sched=Object.values(DB.sr||{}),next=sched.filter(e=>e.d>t).sort((a,b)=>a.d-b.d)[0];
+  if(due.length)h+='<div class="small muted" style="margin:6px 0">'+due.length+' سؤال جه ميعاد مراجعتهم (الأسئلة اللي غلطت فيها بترجع بعد يوم ثم 3 ثم 7 ثم 14 ثم 30 يوم).</div><button class="btn pri" data-act="srStart">ابدأ المراجعة</button>';
+  else h+='<div class="small muted" style="margin-top:6px">'+(sched.length?'مفيش مراجعة النهارده'+(next?' — الجاية بعد '+(next.d-t)+' يوم':''):'لسه مفيش أسئلة للمراجعة. الأسئلة اللي هتغلط فيها هتظهر هنا تلقائيًا.')+'</div>';
+  h+='</div>';
+  h+='<div class="card"><b>📅 خطة الامتحان</b><div class="row" style="margin-top:8px"><div class="field grow"><label for="pd">تاريخ الامتحان</label><input id="pd" type="date" data-act="planDate" value="'+esc((DB.plan&&DB.plan.date)||'')+'"></div><div class="field"><label for="pm">وقت المذاكرة يوميًا</label><select id="pm" data-act="planMin">'+[30,60,90,120,180].map(v=>'<option value="'+v+'"'+(((DB.plan&&DB.plan.mins)||60)===v?' selected':'')+'>'+v+' دقيقة</option>').join('')+'</select></div></div>';
+  if(pl){
+    if(pl.left<0)h+='<div class="small muted" style="margin-top:8px">الامتحان عدّى. اتمنى لك التوفيق! غيّر التاريخ لو في موعد جديد.</div>';
+    else if(pl.left===0)h+='<div class="small" style="margin-top:8px">الامتحان النهارده 🎯 — راجع الأخطاء وخد نفس عميق.</div>';
+    else{
+      h+='<div class="row" style="margin-top:10px;align-items:center"><div class="score num">'+pl.left+'</div><div class="small muted">يوم باقي · '+pl.un.length+' معيار لسه ما اتذاكرش</div></div>';
+      if(pl.revWeek)h+='<div class="small" style="margin-top:8px"><b>أسبوع المراجعة:</b> حل امتحان تجريبي كامل واحد على الأقل، وراجع أخطاءك يوميًا.</div><div class="row" style="margin-top:8px"><button class="btn" data-act="goExam">افتح الامتحانات</button></div>';
+      else if(pl.today.length){
+        h+='<div class="small" style="margin-top:8px"><b>المطلوب النهارده ('+pl.per+' '+(pl.per>1?'معايير':'معيار')+'):</b></div><div class="stack" style="margin-top:6px">'+pl.today.map(c=>'<button class="chcard" data-act="openCh" data-id="'+c.id+'"><span class="grow"><div class="t en">'+esc(c.title)+'</div><div class="ar">'+esc(c.ar)+'</div></span></button>').join('')+'</div>';
+        if(pl.need>pl.mins)h+='<div class="small" style="margin-top:8px;color:var(--bad,#b3261e)">ملحوظة: الخطة دي محتاجة حوالي '+pl.need+' دقيقة يوميًا (45 دقيقة للمعيار) — وقتك '+pl.mins+' دقيقة. زوّد الوقت أو قدّم التاريخ.</div>';
+      } else h+='<div class="small" style="margin-top:8px">خلّصت كل المعايير ✓ — ركّز على المراجعة والامتحانات التجريبية.</div>';
+      h+='<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="planClear">مسح الخطة</button></div>';
+    }
+  } else h+='<div class="small muted" style="margin-top:8px">حدّد تاريخ امتحانك وأنا أوزّع لك المعايير على الأيام المتاحة (مع أسبوع مراجعة في الآخر).</div>';
+  return h+'</div>';
+}
+function weakCard(){
+  const rows=Object.entries(DB.stat||{}).map(([id,s])=>({c:chById(+id),s,a:pct(s.r,s.t)})).filter(x=>x.c&&x.s.t>=3).sort((a,b)=>a.a-b.a||b.s.t-a.s.t).slice(0,6);
+  let h='<div class="card"><b>🎯 نقاط الضعف</b>';
+  if(!rows.length)return h+'<div class="small muted" style="margin-top:6px">حل 3 أسئلة على الأقل من أي معيار وهيظهر لك ترتيب أضعف المعايير هنا.</div></div>';
+  h+='<div class="small muted" style="margin:6px 0">مرتبة من الأضعف (حسب نسبة الإجابات الصح في كل محاولاتك).</div><div class="stack">';
+  rows.forEach(x=>{h+='<div><div class="row" style="align-items:center"><div class="grow en small"><b>'+(x.c.eas?'':x.c.id+'. ')+esc(x.c.title)+'</b></div><span class="pill num '+(x.a>=70?'ok':'wr')+'">'+x.a+'%</span></div><div class="prog" style="margin:4px 0"><i style="width:'+x.a+'%"></i></div><div class="row" style="align-items:center"><span class="small muted num">'+x.s.r+' صح من '+x.s.t+' · أخطاء حالية: '+((DB.wrong[x.c.id]||[]).length)+'</span><button class="btn sm" data-act="weakRun" data-id="'+x.c.id+'">تمرّن (12 سؤال)</button></div></div>'});
+  return h+'</div></div>';
+}
+
 /* ---------- progress ---------- */
 function viewProg(){
   const st=Object.keys(DB.studied).filter(k=>DB.studied[k]).length, mm=Object.values(DB.mem).reduce((a,x)=>a+x.length,0), mt=CH.reduce((a,c)=>a+c.mem.length,0);
   const att=Object.values(DB.mcq), avg=att.length?Math.round(att.reduce((a,m)=>a+pct(m.best,m.total),0)/att.length):0;
-  let h='<div class="stack"><div class="card"><div class="row"><div class="grow"><div class="muted small">معايير اتذاكرت</div><div class="score num">'+st+'<span class="muted" style="font-size:1rem"> / '+CH.length+'</span></div></div><div class="grow"><div class="muted small">متوسط أفضل نتائج MCQ</div><div class="score num">'+avg+'%</div></div></div><div class="prog" style="margin-top:8px"><i style="width:'+pct(st,CH.length)+'%"></i></div><div class="small muted" style="margin-top:8px">نقط محفوظة: '+mm+' من '+mt+'</div></div>';
+  let h='<div class="stack">'+coachCard()+weakCard()+'<div class="card"><div class="row"><div class="grow"><div class="muted small">معايير اتذاكرت</div><div class="score num">'+st+'<span class="muted" style="font-size:1rem"> / '+CH.length+'</span></div></div><div class="grow"><div class="muted small">متوسط أفضل نتائج MCQ</div><div class="score num">'+avg+'%</div></div></div><div class="prog" style="margin-top:8px"><i style="width:'+pct(st,CH.length)+'%"></i></div><div class="small muted" style="margin-top:8px">نقط محفوظة: '+mm+' من '+mt+'</div></div>';
   h+='<div class="card scroll-x"><table class="t ptbl"><thead><tr><th>#</th><th>المعيار</th><th>MCQ</th><th>حفظ</th></tr></thead><tbody>'+CH.map(c=>{const m=DB.mcq[c.id];return '<tr><td class="num">'+c.id+'</td><td class="en"><button class="btn sm ghost" data-act="openCh" data-id="'+c.id+'">'+esc(c.title.length>38?c.title.slice(0,36)+'…':c.title)+'</button></td><td class="num">'+(m?m.best+'/'+m.total:'—')+'</td><td class="num">'+(DB.mem[c.id]||[]).length+'/'+c.mem.length+'</td></tr>'}).join('')+'</tbody></table></div>';
   const kv=Object.entries(DB.kit); if(kv.length) h+='<div class="card"><b>أسئلة Exam Kit اللي حليتها</b><div class="small muted" style="margin-top:6px">'+kv.map(([n,r])=>'Q'+n+': '+r.score+'/25').join(' · ')+'</div></div>';
   h+='<button class="btn" data-act="reset">مسح كل التقدم</button></div>';
@@ -2482,7 +2542,7 @@ function finishMcq(auto){
   const R=S.run; clearInterval(R.iv); R.done=true; R.spent=(Date.now()-R.t0)/1000;
   let right=0; const byCh={}; 
   R.items.forEach((it,i)=>{const c=chById(it.ch),ok=R.ans[i]===c.mcq[it.i][2]; if(ok)right++; byCh[it.ch]=byCh[it.ch]||{r:0,t:0}; byCh[it.ch].t++; if(ok)byCh[it.ch].r++;
-    const w=DB.wrong[it.ch]=DB.wrong[it.ch]||[]; const k=w.indexOf(it.i); if(ok&&k>=0)w.splice(k,1); if(!ok&&k<0)w.push(it.i);});
+    const w=DB.wrong[it.ch]=DB.wrong[it.ch]||[]; const k=w.indexOf(it.i); if(ok&&k>=0)w.splice(k,1); if(!ok&&k<0)w.push(it.i); if(R.ans[i]!==undefined)srRec(it.ch,it.i,ok);});
   Object.keys(DB.wrong).forEach(k=>{if(!DB.wrong[k].length)delete DB.wrong[k]});
   R.right=right; R.byCh=byCh;
   if(R.items.every(i=>i.ch===R.items[0].ch)&&R.items.length===chById(R.items[0].ch).mcq.length){const id=R.items[0].ch,m=DB.mcq[id]||{best:0,total:R.items.length}; m.best=Math.max(m.best,right); m.total=R.items.length; DB.mcq[id]=m;}
@@ -2603,7 +2663,7 @@ const A={
  pick(d){S.p.ans[S.p.i]=+d.i;render()},
  pNext(){S.p.i++;render();scrollTo(0,0)},pPrev(){S.p.i--;render()},
  pFinish(){const c=curCh();const sc=c.mcq.reduce((a,x,i)=>a+(S.p.ans[i]===x[2]?1:0),0);const m=DB.mcq[c.id]||{best:0,total:c.mcq.length};m.best=Math.max(m.best,sc);m.total=c.mcq.length;DB.mcq[c.id]=m;
-   const w=DB.wrong[c.id]=DB.wrong[c.id]||[];c.mcq.forEach((x,i)=>{const k=w.indexOf(i);if(S.p.ans[i]===x[2]){if(k>=0)w.splice(k,1)}else if(k<0)w.push(i)});if(!w.length)delete DB.wrong[c.id];save();S.p.done=true;render()},
+   const w=DB.wrong[c.id]=DB.wrong[c.id]||[];c.mcq.forEach((x,i)=>{const k=w.indexOf(i);if(S.p.ans[i]===x[2]){if(k>=0)w.splice(k,1)}else if(k<0)w.push(i); if(S.p.ans[i]!==undefined)srRec(c.id,i,S.p.ans[i]===x[2])});if(!w.length)delete DB.wrong[c.id];save();S.p.done=true;render()},
  pRestart(){S.p=null;render()},
  pWrong(){const c=curCh();const first=c.mcq.findIndex((x,i)=>S.p.ans[i]!==x[2]);S.p.done=false;S.p.i=Math.max(0,first);render()},
  async trExpl(){const c=curCh(),q=c.mcq[S.p.i],box=$('#expTr');box.hidden=false;box.textContent='بترجم…';
@@ -2645,7 +2705,12 @@ const A={
  mFinish(){const R=S.run;const tot=Object.values(R.scores).reduce((a,b)=>a+Math.min(25,+b||0),0);DB.mock[R.m.n]={score:tot,at:Date.now()};save();openSheet('<div style="text-align:center"><div class="score '+(tot>=50?'big-ok':'big-bad')+'">'+tot+' / 100</div><div>'+(tot>=50?'ناجح (حد النجاح 50%)':'تحت حد النجاح 50%')+'</div></div>');stopRunKeepSheet()},
  saveKey(){try{localStorage.setItem(KEYLS,($('#apik').value||'').trim())}catch(e){} openSheet('<div style="text-align:center">اتحفظ المفتاح ✓</div>')},
  clearKey(){try{localStorage.removeItem(KEYLS)}catch(e){} render()},
- reset(){confirmDlg('تمسح كل التقدم والترجمات المحفوظة؟',()=>{DB={studied:{},mcq:{},mem:{},kit:{},mock:{},quiz:{},tr:{},wrong:{}};save();render()})}
+ planDate(d,el){DB.plan=DB.plan||{};DB.plan.date=el.value;save();render()},
+ planMin(d,el){DB.plan=DB.plan||{};DB.plan.mins=+el.value;save();render()},
+ planClear(){if(DB.plan){delete DB.plan.date;save();render()}},
+ srStart(){const it=shuffle(srDue()).slice(0,30);if(it.length)startMcqRun(it,0,'مراجعة')},
+ weakRun(d){const c=chById(+d.id);if(!c)return;const w=DB.wrong[c.id]||[];const idx=c.mcq.map((q,i)=>i);const ord=[...shuffle(idx.filter(i=>w.includes(i))),...shuffle(idx.filter(i=>!w.includes(i)))].slice(0,12);startMcqRun(ord.map(i=>({ch:c.id,i})),0,'')},
+ reset(){confirmDlg('تمسح كل التقدم والترجمات المحفوظة؟',()=>{DB={studied:{},mcq:{},mem:{},kit:{},mock:{},quiz:{},tr:{},wrong:{},sr:{},stat:{},plan:DB.plan};save();render()})}
 };
 function stopRunKeepSheet(){clearInterval(S.run.iv);S.run=null;$('#runner').hidden=true;$('#runner').innerHTML='';render()}
 let dlgCb=null;
@@ -2656,7 +2721,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
   const f=A[el.dataset.act]; if(f){ if(el.tagName==='SELECT'||el.type==='checkbox') return; f(el.dataset,el) }
 });
-document.addEventListener('change',e=>{const el=e.target.closest('[data-act]'); if(!el) return; if(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='number'){const f=A[el.dataset.act]; if(f) f(el.dataset,el)}});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-act]'); if(!el) return; if(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='number'||el.type==='date'){const f=A[el.dataset.act]; if(f) f(el.dataset,el)}});
 $('#fab').addEventListener('click',()=>{const t=lastSel; $('#fab').classList.remove('show'); showText(t)});
 (function(){
   const root=document.documentElement,btn=document.getElementById('themeBtn'),meta=document.querySelector('meta[name="theme-color"]');
