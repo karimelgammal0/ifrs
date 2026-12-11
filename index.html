@@ -2652,7 +2652,7 @@ function remBanner(){
 function remCard(){
   const r=DB.rem,sk=streak(),perm=window.Notification?Notification.permission:'unsupported';
   return '<div class="card"><b>⏰ تذكير يومي</b><div class="small muted" style="margin:4px 0 8px">🔥 '+sk+' يوم متتالي من المذاكرة</div><div class="row" style="align-items:center;gap:12px"><label class="row" style="align-items:center;gap:8px;gap:8px"><input type="checkbox" id="ron" data-act="remOn" '+(r.on?'checked':'')+'> فعّل التذكير</label><div class="field"><label for="rt">الميعاد</label><input id="rt" type="time" data-act="remTime" value="'+esc(r.t)+'" style="font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px"></div></div>'
-   +'<div class="small muted" style="margin-top:8px">'+(perm==='granted'?'الإشعارات مسموحة. الإشعار بيظهر لو ما ذاكرتش بعد الميعاد (بيشتغل لما البرنامج يتفتح، ولو مثبّته على الموبايل ممكن يوصل وهو مقفول — حسب نظام الأندرويد).':perm==='denied'?'الإشعارات مرفوضة من إعدادات المتصفح، فالتذكير هيظهر جوه البرنامج بس لما تفتحه.':'هيطلب إذن الإشعارات أول ما تفعّله. من غير الإذن التذكير بيظهر جوه البرنامج بس.')+'</div></div>';
+   +'</div>';
 }
 function remSync(){
   try{const cfg=JSON.stringify({on:DB.rem.on,t:DB.rem.t,last:Math.max(0,...Object.keys(DB.days).map(Number)),shown:DB.rem.shown||0});
