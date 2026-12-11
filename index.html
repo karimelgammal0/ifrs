@@ -2470,12 +2470,33 @@ function srRec(ch,i,ok){touch();
   if(e&&e.d<=t){const n=e.s+1;if(n>=SR_STEPS.length)delete DB.sr[k];else DB.sr[k]={s:n,d:t+SR_STEPS[n]}}
 }
 function srDue(){const t=todayN();return Object.entries(DB.sr||{}).filter(([k,e])=>e.d<=t).map(([k])=>{const a=k.split(':').map(Number);return {ch:a[0],i:a[1]}}).filter(x=>{const c=chById(x.ch);return c&&c.mcq&&c.mcq[x.i]})}
+const KIT_MIN=60,MOCK_MIN=210,STUDY_MIN=45;
+function planTasks(){
+  const T=[],seen=new Set();
+  CH.filter(c=>!c.eas).sort((a,b)=>a.id-b.id).forEach(c=>{
+    if(!DB.studied[c.id])T.push({k:'study',c,m:STUDY_MIN});
+    if(!DB.mcq[c.id])T.push({k:'mcq',c,m:Math.max(10,Math.ceil(c.mcq.length*1.5))});
+    (BK.chmap[c.id]||[]).forEach(n=>{if(!DB.kit[n]&&!seen.has(n)){seen.add(n);T.push({k:'kit',n,m:KIT_MIN})}});
+  });
+  BK.mocks.forEach(m=>{if(!DB.mock[m.n])T.push({k:'mock',n:m.n,m:MOCK_MIN})});
+  return T;
+}
 function planInfo(){
   const p=DB.plan;if(!p||!p.date)return null;
   const ex=dayN(new Date(p.date+'T12:00:00').getTime()),left=ex-todayN();
   const un=CH.filter(c=>!c.eas&&!DB.studied[c.id]).sort((a,b)=>a.id-b.id);
-  const buf=left>14?7:0,days=Math.max(1,left-buf),per=un.length?Math.ceil(un.length/days):0,mins=p.mins||60;
-  return {left,un,per,mins,today:left>0?un.slice(0,per):[],revWeek:left>0&&left<=7,need:Math.ceil(un.length*45/days)};
+  const buf=left>14?7:0,days=Math.max(1,left-buf),mins=p.mins||60,tasks=planTasks();
+  const by={study:0,mcq:0,kit:0,mock:0};tasks.forEach(t=>by[t.k]+=t.m);
+  const total=tasks.reduce((a,t)=>a+t.m,0),avail=days*mins;
+  const today=[];let used=0;for(const t of tasks){if(today.length&&used+t.m>mins)break;today.push(t);used+=t.m;if(used>=mins)break}
+  return {left,un,mins,days,tasks,by,total,avail,today,used,revWeek:left>0&&left<=7,need:Math.ceil(total/days)};
+}
+function fmtM(m){return m>=90?(Math.round(m/6)/10)+' ساعة':m+' دقيقة'}
+function taskBtn(t){
+  if(t.k==='study')return '<button class="chcard" data-act="openCh" data-id="'+t.c.id+'"><span class="grow"><div class="small muted">📖 ذاكر المعيار · '+t.m+' د</div><div class="t en">'+esc(t.c.title)+'</div><div class="ar">'+esc(t.c.ar)+'</div></span></button>';
+  if(t.k==='mcq')return '<button class="chcard" data-act="startMcq" data-id="'+t.c.id+'"><span class="grow"><div class="small muted">✅ حل أسئلة MCQ ('+t.c.mcq.length+' سؤال) · '+t.m+' د</div><div class="t en">'+esc(t.c.title)+'</div></span></button>';
+  if(t.k==='kit'){const k=kitBy(t.n);return '<button class="chcard" data-act="startKit" data-n="'+t.n+'"><span class="grow"><div class="small muted">✍️ حل سؤال Exam Kit بالوقت · '+t.m+' د (شامل التصحيح)</div><div class="t en">Q'+t.n+' — '+esc(k?k.title:'')+'</div></span></button>'}
+  return '<button class="chcard" data-act="startMock" data-n="'+t.n+'"><span class="grow"><div class="small muted">🧪 امتحان تجريبي كامل · '+fmtM(t.m)+'</div><div class="t en">Mock '+t.n+'</div></span></button>';
 }
 function coachBanner(){
   const due=srDue().length,pl=planInfo();if(!due&&!pl)return '';
@@ -2499,12 +2520,16 @@ function coachCard(){
       h+='<div class="row" style="margin-top:10px;align-items:center"><div class="score num">'+pl.left+'</div><div class="small muted">يوم باقي · '+pl.un.length+' معيار لسه ما اتذاكرش</div></div>';
       if(pl.revWeek)h+='<div class="small" style="margin-top:8px"><b>أسبوع المراجعة:</b> حل امتحان تجريبي كامل واحد على الأقل، وراجع أخطاءك يوميًا.</div><div class="row" style="margin-top:8px"><button class="btn" data-act="goExam">افتح الامتحانات</button></div>';
       else if(pl.today.length){
-        h+='<div class="small" style="margin-top:8px"><b>المطلوب النهارده ('+pl.per+' '+(pl.per>1?'معايير':'معيار')+'):</b></div><div class="stack" style="margin-top:6px">'+pl.today.map(c=>'<button class="chcard" data-act="openCh" data-id="'+c.id+'"><span class="grow"><div class="t en">'+esc(c.title)+'</div><div class="ar">'+esc(c.ar)+'</div></span></button>').join('')+'</div>';
-        if(pl.need>pl.mins)h+='<div class="small" style="margin-top:8px;color:var(--bad,#b3261e)">ملحوظة: الخطة دي محتاجة حوالي '+pl.need+' دقيقة يوميًا (45 دقيقة للمعيار) — وقتك '+pl.mins+' دقيقة. زوّد الوقت أو قدّم التاريخ.</div>';else if(pl.left>0&&pl.un.length&&pl.per*45>pl.mins)h+='<div class="small muted" style="margin-top:8px">المعيار الواحد محتاج حوالي 45 دقيقة، فهتاخد معيار على أكتر من يوم، ومتوسط المطلوب '+pl.need+' دقيقة يوميًا — وقتك كفاية.</div>';
+        h+='<div class="small" style="margin-top:8px"><b>المطلوب النهارده (حوالي '+fmtM(pl.used)+'):</b></div><div class="stack" style="margin-top:6px">'+pl.today.map(taskBtn).join('')+'</div>';
+        if(pl.today.length===1&&pl.today[0].m>pl.mins)h+='<div class="small muted" style="margin-top:6px">المهمة دي أطول من وقتك اليومي، قسّمها على أكتر من يوم.</div>';
+        h+='<div class="card" style="margin-top:10px;background:var(--surface2)"><div class="small"><b>إجمالي المتبقي: '+fmtM(pl.total)+'</b> · المتاح لك: '+fmtM(pl.avail)+'</div><div class="small muted" style="margin-top:4px">مذاكرة المعايير '+fmtM(pl.by.study)+' · حل MCQ '+fmtM(pl.by.mcq)+' · أسئلة Exam Kit '+fmtM(pl.by.kit)+' · امتحانات تجريبية '+fmtM(pl.by.mock)+'</div>';
+        if(pl.total>pl.avail)h+='<div class="small" style="margin-top:6px;color:var(--bad,#b3261e)">⚠ الوقت مش كفاية: محتاج حوالي '+pl.need+' دقيقة يوميًا (وقتك '+pl.mins+'). زوّد الوقت اليومي أو أجّل الامتحان أو قلّل الأسئلة.</div>';
+        else{const need=Math.ceil(pl.total/pl.mins),spare=pl.days-need;h+='<div class="small" style="margin-top:6px;color:var(--ok,#0e6b5b)">✓ الخطة تكفي — هتخلص كل حاجة قبل الامتحان بحوالي '+Math.max(0,spare)+' يوم (ده غير أسبوع المراجعة الأخير ومراجعة الأخطاء).</div>'}
+        h+='</div>';
       } else h+='<div class="small" style="margin-top:8px">خلّصت كل المعايير ✓ — ركّز على المراجعة والامتحانات التجريبية.</div>';
       h+='<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="planClear">مسح الخطة</button></div>';
     }
-  } else h+='<div class="small muted" style="margin-top:8px">حدّد تاريخ امتحانك وأنا أوزّع لك المعايير على الأيام المتاحة (مع أسبوع مراجعة في الآخر).</div>';
+  } else h+='<div class="small muted" style="margin-top:8px">حدّد تاريخ امتحانك وأنا أحسب لك وقت مذاكرة المعايير وحل أسئلتها (MCQ وExam Kit) والامتحانات التجريبية، وأقول لك المطلوب كل يوم.</div>';
   return h+'</div>';
 }
 function weakCard(){
