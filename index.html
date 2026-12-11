@@ -2475,7 +2475,7 @@ function planInfo(){
   const ex=dayN(new Date(p.date+'T12:00:00').getTime()),left=ex-todayN();
   const un=CH.filter(c=>!c.eas&&!DB.studied[c.id]).sort((a,b)=>a.id-b.id);
   const buf=left>14?7:0,days=Math.max(1,left-buf),per=un.length?Math.ceil(un.length/days):0,mins=p.mins||60;
-  return {left,un,per,mins,today:left>0?un.slice(0,per):[],revWeek:left>0&&left<=7,need:per*45};
+  return {left,un,per,mins,today:left>0?un.slice(0,per):[],revWeek:left>0&&left<=7,need:Math.ceil(un.length*45/days)};
 }
 function coachBanner(){
   const due=srDue().length,pl=planInfo();if(!due&&!pl)return '';
@@ -2500,7 +2500,7 @@ function coachCard(){
       if(pl.revWeek)h+='<div class="small" style="margin-top:8px"><b>أسبوع المراجعة:</b> حل امتحان تجريبي كامل واحد على الأقل، وراجع أخطاءك يوميًا.</div><div class="row" style="margin-top:8px"><button class="btn" data-act="goExam">افتح الامتحانات</button></div>';
       else if(pl.today.length){
         h+='<div class="small" style="margin-top:8px"><b>المطلوب النهارده ('+pl.per+' '+(pl.per>1?'معايير':'معيار')+'):</b></div><div class="stack" style="margin-top:6px">'+pl.today.map(c=>'<button class="chcard" data-act="openCh" data-id="'+c.id+'"><span class="grow"><div class="t en">'+esc(c.title)+'</div><div class="ar">'+esc(c.ar)+'</div></span></button>').join('')+'</div>';
-        if(pl.need>pl.mins)h+='<div class="small" style="margin-top:8px;color:var(--bad,#b3261e)">ملحوظة: الخطة دي محتاجة حوالي '+pl.need+' دقيقة يوميًا (45 دقيقة للمعيار) — وقتك '+pl.mins+' دقيقة. زوّد الوقت أو قدّم التاريخ.</div>';
+        if(pl.need>pl.mins)h+='<div class="small" style="margin-top:8px;color:var(--bad,#b3261e)">ملحوظة: الخطة دي محتاجة حوالي '+pl.need+' دقيقة يوميًا (45 دقيقة للمعيار) — وقتك '+pl.mins+' دقيقة. زوّد الوقت أو قدّم التاريخ.</div>';else if(pl.left>0&&pl.un.length&&pl.per*45>pl.mins)h+='<div class="small muted" style="margin-top:8px">المعيار الواحد محتاج حوالي 45 دقيقة، فهتاخد معيار على أكتر من يوم، ومتوسط المطلوب '+pl.need+' دقيقة يوميًا — وقتك كفاية.</div>';
       } else h+='<div class="small" style="margin-top:8px">خلّصت كل المعايير ✓ — ركّز على المراجعة والامتحانات التجريبية.</div>';
       h+='<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="planClear">مسح الخطة</button></div>';
     }
