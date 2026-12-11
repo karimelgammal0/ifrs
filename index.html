@@ -2543,7 +2543,7 @@ function dateFields(v){
   const ids=['pdy','pdm','pdd'],lens={pdy:4,pdm:2,pdd:2};
   const val=()=>ids.map(i=>(document.getElementById(i)||{}).value||'');
   function commit(){
-    const [y,m,d]=val();if(y.length<4||!m||!d)return;
+    const [y,m,d]=val();if(y.length<4||m.length<2||d.length<2)return;
     const Y=+y,M=+m,D=+d,dt=new Date(Y,M-1,D),ok=Y>=2020&&Y<=2100&&M>=1&&M<=12&&D>=1&&dt.getMonth()===M-1&&dt.getDate()===D;
     ids.forEach(i=>{const e=document.getElementById(i);if(e)e.style.borderColor=ok?'':'#b3261e'});
     if(!ok)return;
@@ -2559,6 +2559,7 @@ function dateFields(v){
     commit()});
   document.addEventListener('keydown',e=>{const t=e.target;if(!t.dataset||!t.dataset.pd)return;const i=ids.indexOf(t.id);
     if(e.key==='Backspace'&&!t.value&&i>0){const pv=document.getElementById(ids[i-1]);pv.focus();pv.setSelectionRange(pv.value.length,pv.value.length)}});
+  document.addEventListener('focusout',e=>{const t=e.target;if(!t.dataset||!t.dataset.pd)return;if((t.id==='pdm'||t.id==='pdd')&&t.value.length===1)t.value='0'+t.value;commit()});
   document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.pd)setTimeout(()=>{try{t.select()}catch(_){}},0)});
 })();
 function weakCard(){
