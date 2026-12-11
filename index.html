@@ -215,6 +215,7 @@ header.top .themebtn:active{transform:scale(.92)}
 .sres mark{background:#ffe58a;color:#222;border-radius:3px;padding:0 1px}
 textarea.note-ta{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:84px;resize:vertical}
 .bmk{color:#d99a00;margin-inline-end:4px}
+.dpr{display:flex;align-items:center;gap:6px}.dpf{font:inherit;text-align:center;padding:9px 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px;box-sizing:border-box}
 :root[data-theme="dark"] .inp,:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:var(--surface2);color:var(--ink);border-color:var(--line)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .inp,:root:not([data-theme="light"]) input,:root:not([data-theme="light"]) select,:root:not([data-theme="light"]) textarea{background:var(--surface2);color:var(--ink);border-color:var(--line)}}
 /* ===== Premium polish: cards + screen transitions ===== */
@@ -2512,7 +2513,7 @@ function coachCard(){
   if(due.length)h+='<div class="small muted" style="margin:6px 0">'+due.length+' سؤال جه ميعاد مراجعتهم (الأسئلة اللي غلطت فيها بترجع بعد يوم ثم 3 ثم 7 ثم 14 ثم 30 يوم).</div><button class="btn pri" data-act="srStart">ابدأ المراجعة</button>';
   else h+='<div class="small muted" style="margin-top:6px">'+(sched.length?'مفيش مراجعة النهارده'+(next?' — الجاية بعد '+(next.d-t)+' يوم':''):'لسه مفيش أسئلة للمراجعة. الأسئلة اللي هتغلط فيها هتظهر هنا تلقائيًا.')+'</div>';
   h+='</div>';
-  h+='<div class="card"><b>📅 خطة الامتحان</b><div class="row" style="margin-top:8px"><div class="field grow"><label for="pd">تاريخ الامتحان</label><input id="pd" type="date" data-act="planDate" value="'+esc((DB.plan&&DB.plan.date)||'')+'"></div><div class="field"><label for="pm">وقت المذاكرة يوميًا</label><select id="pm" data-act="planMin">'+[30,60,90,120,180].map(v=>'<option value="'+v+'"'+(((DB.plan&&DB.plan.mins)||60)===v?' selected':'')+'>'+v+' دقيقة</option>').join('')+'</select></div></div>';
+  h+='<div class="card"><b>📅 خطة الامتحان</b><div class="row" style="margin-top:8px"><div class="field grow"><label for="pdy">تاريخ الامتحان (سنة / شهر / يوم)</label>'+dateFields((DB.plan&&DB.plan.date)||'')+'</div><div class="field"><label for="pm">وقت المذاكرة يوميًا</label><select id="pm" data-act="planMin">'+[30,60,90,120,180].map(v=>'<option value="'+v+'"'+(((DB.plan&&DB.plan.mins)||60)===v?' selected':'')+'>'+v+' دقيقة</option>').join('')+'</select></div></div>';
   if(pl){
     if(pl.left<0)h+='<div class="small muted" style="margin-top:8px">الامتحان عدّى. اتمنى لك التوفيق! غيّر التاريخ لو في موعد جديد.</div>';
     else if(pl.left===0)h+='<div class="small" style="margin-top:8px">الامتحان النهارده 🎯 — راجع الأخطاء وخد نفس عميق.</div>';
@@ -2532,6 +2533,34 @@ function coachCard(){
   } else h+='<div class="small muted" style="margin-top:8px">حدّد تاريخ امتحانك وأنا أحسب لك وقت مذاكرة المعايير وحل أسئلتها (MCQ وExam Kit) والامتحانات التجريبية، وأقول لك المطلوب كل يوم.</div>';
   return h+'</div>';
 }
+
+function dateFields(v){
+  const [y,m,d]=(v||'').split('-');
+  const f=(id,ph,len,val,w)=>'<input id="'+id+'" class="dpf" data-pd="'+id+'" inputmode="numeric" autocomplete="off" maxlength="'+len+'" placeholder="'+ph+'" value="'+esc(val||'')+'" aria-label="'+ph+'" style="width:'+w+'">';
+  return '<div class="dpr" dir="ltr">'+f('pdy','YYYY',4,y,'5.2em')+'<span>/</span>'+f('pdm','MM',2,m,'3.2em')+'<span>/</span>'+f('pdd','DD',2,d,'3.2em')+'</div>';
+}
+(function(){
+  const ids=['pdy','pdm','pdd'],lens={pdy:4,pdm:2,pdd:2};
+  const val=()=>ids.map(i=>(document.getElementById(i)||{}).value||'');
+  function commit(){
+    const [y,m,d]=val();if(y.length<4||!m||!d)return;
+    const Y=+y,M=+m,D=+d,dt=new Date(Y,M-1,D),ok=Y>=2020&&Y<=2100&&M>=1&&M<=12&&D>=1&&dt.getMonth()===M-1&&dt.getDate()===D;
+    ids.forEach(i=>{const e=document.getElementById(i);if(e)e.style.borderColor=ok?'':'#b3261e'});
+    if(!ok)return;
+    DB.plan=DB.plan||{};DB.plan.date=Y+'-'+('0'+M).slice(-2)+'-'+('0'+D).slice(-2);save();render();
+  }
+  document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.pd)return;
+    t.value=t.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').slice(0,lens[t.id]);
+    const i=ids.indexOf(t.id),nx=document.getElementById(ids[i+1]);
+    const full=t.value.length>=lens[t.id]||(t.id==='pdm'&&+t.value>1)||(t.id==='pdd'&&+t.value>3);
+    if(t.id==='pdm'&&t.value.length===1&&+t.value>1)t.value='0'+t.value;
+    if(t.id==='pdd'&&t.value.length===1&&+t.value>3)t.value='0'+t.value;
+    if(full&&nx){nx.focus();nx.select()}
+    commit()});
+  document.addEventListener('keydown',e=>{const t=e.target;if(!t.dataset||!t.dataset.pd)return;const i=ids.indexOf(t.id);
+    if(e.key==='Backspace'&&!t.value&&i>0){const pv=document.getElementById(ids[i-1]);pv.focus();pv.setSelectionRange(pv.value.length,pv.value.length)}});
+  document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.pd)setTimeout(()=>{try{t.select()}catch(_){}},0)});
+})();
 function weakCard(){
   const rows=Object.entries(DB.stat||{}).map(([id,s])=>({c:chById(+id),s,a:pct(s.r,s.t)})).filter(x=>x.c&&x.s.t>=3).sort((a,b)=>a.a-b.a||b.s.t-a.s.t).slice(0,6);
   let h='<div class="card"><b>🎯 نقاط الضعف</b>';
