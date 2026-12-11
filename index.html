@@ -2705,7 +2705,7 @@ const A={
  mFinish(){const R=S.run;const tot=Object.values(R.scores).reduce((a,b)=>a+Math.min(25,+b||0),0);DB.mock[R.m.n]={score:tot,at:Date.now()};save();openSheet('<div style="text-align:center"><div class="score '+(tot>=50?'big-ok':'big-bad')+'">'+tot+' / 100</div><div>'+(tot>=50?'ناجح (حد النجاح 50%)':'تحت حد النجاح 50%')+'</div></div>');stopRunKeepSheet()},
  saveKey(){try{localStorage.setItem(KEYLS,($('#apik').value||'').trim())}catch(e){} openSheet('<div style="text-align:center">اتحفظ المفتاح ✓</div>')},
  clearKey(){try{localStorage.removeItem(KEYLS)}catch(e){} render()},
- planDate(d,el){DB.plan=DB.plan||{};DB.plan.date=el.value;save();render()},
+ planDate(d,el){const v=el.value;if(v&&!(/^\d{4}-\d{2}-\d{2}$/.test(v)&&+v.slice(0,4)>=2020))return;DB.plan=DB.plan||{};DB.plan.date=v;save();render()},
  planMin(d,el){DB.plan=DB.plan||{};DB.plan.mins=+el.value;save();render()},
  planClear(){if(DB.plan){delete DB.plan.date;save();render()}},
  srStart(){const it=shuffle(srDue()).slice(0,30);if(it.length)startMcqRun(it,0,'مراجعة')},
@@ -2719,7 +2719,7 @@ A.dlgNo=()=>{$('#dlg').innerHTML='';dlgCb=null};
 A.dlgYes=()=>{const f=dlgCb;$('#dlg').innerHTML='';dlgCb=null;f&&f()};
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
-  const f=A[el.dataset.act]; if(f){ if(el.tagName==='SELECT'||el.type==='checkbox') return; f(el.dataset,el) }
+  const f=A[el.dataset.act]; if(f){ if(el.tagName==='SELECT'||el.tagName==='INPUT') return; f(el.dataset,el) }
 });
 document.addEventListener('change',e=>{const el=e.target.closest('[data-act]'); if(!el) return; if(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='number'||el.type==='date'){const f=A[el.dataset.act]; if(f) f(el.dataset,el)}});
 $('#fab').addEventListener('click',()=>{const t=lastSel; $('#fab').classList.remove('show'); showText(t)});
