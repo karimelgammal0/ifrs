@@ -205,6 +205,16 @@ table.ptbl th:first-child,table.ptbl td:first-child{width:2.2em}
 .row:has(>.btn.grow+.btn.grow)>.btn.grow{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35}
 header.top .themebtn{flex:none;order:1;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-size:1.15rem;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .15s,background .2s}
 header.top .themebtn:active{transform:scale(.92)}
+.srch{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding:0 16px 40px}
+.srch[hidden]{display:none}
+.srbar{position:sticky;top:0;background:var(--bg);display:flex;gap:8px;padding:12px 0 10px;z-index:2}
+.srbar input{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:46px}
+.sres{display:block;width:100%;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;color:var(--ink);font:inherit}
+.sres .sk{display:inline-block;font-size:.72rem;font-weight:700;background:var(--surface2);border-radius:8px;padding:1px 8px;margin-inline-end:6px;color:var(--muted)}
+.sres .sn{font-weight:700;font-size:.9rem}.sres .ss{font-size:.86rem;color:var(--muted);margin-top:4px;word-break:break-word}
+.sres mark{background:#ffe58a;color:#222;border-radius:3px;padding:0 1px}
+textarea.note-ta{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:84px;resize:vertical}
+.bmk{color:#d99a00;margin-inline-end:4px}
 :root[data-theme="dark"] .inp,:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:var(--surface2);color:var(--ink);border-color:var(--line)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .inp,:root:not([data-theme="light"]) input,:root:not([data-theme="light"]) select,:root:not([data-theme="light"]) textarea{background:var(--surface2);color:var(--ink);border-color:var(--line)}}
 /* ===== Premium polish: cards + screen transitions ===== */
@@ -257,7 +267,7 @@ html[data-dir="tab"]::view-transition-old(root){animation-name:vtOutU}html[data-
 <link rel="manifest" href="manifest.json?v=6"><meta name="theme-color" content="#0e6b5b"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DipIFRS"></head>
 </head>
 <body>
-<header class="top"><h1>Dip IFRS</h1><button class="themebtn" id="themeBtn" aria-label="الوضع الليلي" title="الوضع الليلي"></button><button class="logo" id="home" aria-label="الصفحة الرئيسية"><img src="icons/icon-192.png" alt="DipIFRS"></button></header>
+<header class="top"><h1>Dip IFRS</h1><button class="themebtn" id="srchBtn" aria-label="بحث" title="بحث">🔍</button><button class="themebtn" id="themeBtn" aria-label="الوضع الليلي" title="الوضع الليلي"></button><button class="logo" id="home" aria-label="الصفحة الرئيسية"><img src="icons/icon-192.png" alt="DipIFRS"></button></header>
 <main id="main"></main>
 <nav class="bar" aria-label="التنقل">
 <button data-tab="std" aria-current="true">📚 IFRS</button>
@@ -269,6 +279,7 @@ html[data-dir="tab"]::view-transition-old(root){animation-name:vtOutU}html[data-
 <div class="sheet" id="sheet" role="dialog" aria-label="ترجمة"></div>
 <div class="fab" id="fab"><button class="btn pri">🌐 ترجم الجزء المظلل</button></div>
 <div class="runner" id="runner" hidden></div>
+<div class="srch" id="srch" hidden role="dialog" aria-label="بحث"><div class="srbar"><input id="sq" type="search" placeholder="ابحث في كل البرنامج (English / عربي)" autocomplete="off"><button class="btn sm" data-act="sClose">إغلاق</button></div><div id="sres"></div></div>
 <div id="dlg"></div>
 <script>window.CH=[];</script>
 <script src="kitar.js"></script>
@@ -2273,11 +2284,11 @@ function chBadge(c){
 
 /* ---------- views ---------- */
 function viewStd(){
-  let h=coachBanner();
+  let h=remBanner()+coachBanner();
   ['A','B','C','D'].forEach(p=>{
     h+='<div class="part"><b>'+p+'</b><span>'+esc(PARTS_AR[p])+'</span></div><div class="stack">';
     CH.filter(c=>c.part===p).forEach(c=>{
-      h+='<button class="chcard" data-act="openCh" data-id="'+c.id+'"><span class="grow"><div class="t en">'+esc(c.title)+'</div><div class="ar">'+esc(c.ar)+'</div><div class="std en">'+esc(c.std)+'</div>'+chBadge(c)+'</span><span class="chr">'+stdCodes(c)+'</span></button>';
+      h+='<button class="chcard" data-act="openCh" data-id="'+c.id+'"><span class="grow"><div class="t en">'+(DB.bm[c.id]?'<span class="bmk">★</span>':'')+esc(c.title)+'</div><div class="ar">'+esc(c.ar)+'</div><div class="std en">'+esc(c.std)+'</div>'+chBadge(c)+'</span><span class="chr">'+stdCodes(c)+'</span></button>';
     });
     h+='</div>';
   });
@@ -2295,7 +2306,7 @@ function viewCh(){
   h+='<h2 class="en" style="margin:4px 0 0;font-size:1.3rem">'+esc(c.title)+'</h2><div class="muted">'+esc(c.ar)+'</div><div class="std en small muted" style="margin:2px 0 10px">'+esc(c.std)+'</div>';
   h+='<div class="seg" role="tablist">'+SUBS.filter(s=>s[0]!=='pdf'||c.id<=22).map(s=>'<button role="tab" aria-selected="'+(S.sub===s[0])+'" data-act="sub" data-s="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>';
   h+= S.sub==='ov'?subOv(c): S.sub==='learn'?subLearn(c): S.sub==='mem'?subMem(c): S.sub==='q'?subQ(c): S.sub==='book'?subBook(c): S.sub==='pdf'?subPdf(c): subMock(c);
-  return h;
+  return h+noteBox(String(c.id));
 }
 function subLearn(c){
   const open=S.showAr[c.id];
@@ -2415,6 +2426,7 @@ function viewEas(){
     h+='<div class="row" style="margin-top:14px">'+e.ifrsCh.map(i=>'<button class="btn grow" data-act="openCh" data-id="'+i+'">افتح الشرح الدولي (Ch '+i+')</button>').join('')+'</div>';
   } else if(sb==='q'){ h+=subQ(c); }
   else { h+='<div class="card"><h3>اختبار على EAS '+e.n+'</h3><div class="muted small">'+c.mcq.length+' سؤال · '+Math.ceil(c.mcq.length*1.5)+' دقيقة</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="startMcq" data-id="'+c.id+'">ابدأ بالوقت</button></div></div>'+easW(e.n)+'<div class="card" style="margin-top:10px"><b>اختبار من أكتر من معيار</b><div class="small muted" style="margin-top:4px">من تبويب «الاختبارات» اختار المعايير المصرية مع الدولية.</div><div class="row" style="margin-top:8px"><button class="btn" data-act="goExam">افتح الاختبارات</button></div></div>'; }
+  h+=noteBox('e'+e.n);
   return h;
 }
 
@@ -2448,9 +2460,10 @@ function viewExam(){
 const SR_STEPS=[1,3,7,14,30];
 function dayN(t){const d=new Date(t);return Math.floor((t-d.getTimezoneOffset()*6e4)/864e5)}
 function todayN(){return dayN(Date.now())}
-function srInit(){DB.sr=DB.sr||{};DB.stat=DB.stat||{};
+function srInit(){DB.sr=DB.sr||{};DB.stat=DB.stat||{};DB.bm=DB.bm||{};DB.notes=DB.notes||{};DB.days=DB.days||{};DB.rem=DB.rem||{on:false,t:'20:00',shown:0};
   Object.entries(DB.wrong||{}).forEach(([c,a])=>a.forEach(i=>{const k=c+':'+i;if(!DB.sr[k])DB.sr[k]={s:0,d:todayN()}}))}
-function srRec(ch,i,ok){
+function touch(){DB.days[todayN()]=1}
+function srRec(ch,i,ok){touch();
   srInit();const st=DB.stat[ch]=DB.stat[ch]||{r:0,t:0};st.t++;if(ok)st.r++;
   const k=ch+':'+i,e=DB.sr[k],t=todayN();
   if(!ok){DB.sr[k]={s:0,d:t+SR_STEPS[0]};return}
@@ -2507,12 +2520,98 @@ function weakCard(){
 function viewProg(){
   const st=Object.keys(DB.studied).filter(k=>DB.studied[k]).length, mm=Object.values(DB.mem).reduce((a,x)=>a+x.length,0), mt=CH.reduce((a,c)=>a+c.mem.length,0);
   const att=Object.values(DB.mcq), avg=att.length?Math.round(att.reduce((a,m)=>a+pct(m.best,m.total),0)/att.length):0;
-  let h='<div class="stack">'+coachCard()+weakCard()+'<div class="card"><div class="row"><div class="grow"><div class="muted small">معايير اتذاكرت</div><div class="score num">'+st+'<span class="muted" style="font-size:1rem"> / '+CH.length+'</span></div></div><div class="grow"><div class="muted small">متوسط أفضل نتائج MCQ</div><div class="score num">'+avg+'%</div></div></div><div class="prog" style="margin-top:8px"><i style="width:'+pct(st,CH.length)+'%"></i></div><div class="small muted" style="margin-top:8px">نقط محفوظة: '+mm+' من '+mt+'</div></div>';
+  let h='<div class="stack">'+coachCard()+remCard()+savedCard()+weakCard()+'<div class="card"><div class="row"><div class="grow"><div class="muted small">معايير اتذاكرت</div><div class="score num">'+st+'<span class="muted" style="font-size:1rem"> / '+CH.length+'</span></div></div><div class="grow"><div class="muted small">متوسط أفضل نتائج MCQ</div><div class="score num">'+avg+'%</div></div></div><div class="prog" style="margin-top:8px"><i style="width:'+pct(st,CH.length)+'%"></i></div><div class="small muted" style="margin-top:8px">نقط محفوظة: '+mm+' من '+mt+'</div></div>';
   h+='<div class="card scroll-x"><table class="t ptbl"><thead><tr><th>#</th><th>المعيار</th><th>MCQ</th><th>حفظ</th></tr></thead><tbody>'+CH.map(c=>{const m=DB.mcq[c.id];return '<tr><td class="num">'+c.id+'</td><td class="en"><button class="btn sm ghost" data-act="openCh" data-id="'+c.id+'">'+esc(c.title.length>38?c.title.slice(0,36)+'…':c.title)+'</button></td><td class="num">'+(m?m.best+'/'+m.total:'—')+'</td><td class="num">'+(DB.mem[c.id]||[]).length+'/'+c.mem.length+'</td></tr>'}).join('')+'</tbody></table></div>';
   const kv=Object.entries(DB.kit); if(kv.length) h+='<div class="card"><b>أسئلة Exam Kit اللي حليتها</b><div class="small muted" style="margin-top:6px">'+kv.map(([n,r])=>'Q'+n+': '+r.score+'/25').join(' · ')+'</div></div>';
   h+='<button class="btn" data-act="reset">مسح كل التقدم</button></div>';
   return h;
 }
+
+
+/* ---------- notes / bookmarks ---------- */
+function noteBox(key){
+  const bm=!!DB.bm[key],n=DB.notes[key]||'';
+  return '<div class="card" style="margin-top:18px"><div class="row" style="align-items:center"><b class="grow">📝 ملاحظاتي</b><button class="btn sm'+(bm?' pri':'')+'" data-act="bmTog" data-k="'+key+'" aria-pressed="'+bm+'">'+(bm?'★ محفوظ':'☆ احفظ للرجوع')+'</button></div><textarea class="note-ta" data-note="'+key+'" rows="3" placeholder="اكتب ملاحظاتك على المعيار ده (بتتحفظ تلقائي)">'+esc(n)+'</textarea></div>';
+}
+function keyName(k){if(k[0]==='e'){const e=EASBY(+k.slice(1));return e?(e.tag||'EAS '+e.n)+' — '+e.ar:k}const c=chById(+k);return c?c.title:k}
+function keyOpen(k){return k[0]==='e'?'data-act="openEas" data-n="'+k.slice(1)+'"':'data-act="openCh" data-id="'+k+'"'}
+function savedCard(){
+  const ks=[...new Set([...Object.keys(DB.bm),...Object.keys(DB.notes)])];if(!ks.length)return '';
+  return '<div class="card"><b>⭐ المحفوظات وملاحظاتي</b><div class="stack" style="margin-top:8px">'+ks.map(k=>{const n=(DB.notes[k]||'').trim();return '<button class="kitcard" '+keyOpen(k)+'><span class="grow"><div class="en">'+(DB.bm[k]?'<span class="bmk">★</span>':'')+'<b>'+esc(keyName(k))+'</b></div>'+(n?'<div class="small muted" style="margin-top:2px">📝 '+esc(n.length>90?n.slice(0,90)+'…':n)+'</div>':'')+'</span></button>'}).join('')+'</div></div>';
+}
+(function(){let tm=0,pend={};
+  const flush=()=>{clearTimeout(tm);Object.keys(pend).forEach(k=>{const v=pend[k].trim();if(v)DB.notes[k]=pend[k];else delete DB.notes[k]});pend={};save()};
+  document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('textarea[data-note]')){pend[t.dataset.note]=t.value;clearTimeout(tm);tm=setTimeout(flush,500)}});
+  document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('textarea[data-note]'))flush()});
+  addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+})();
+
+/* ---------- global search ---------- */
+let SIDX=null,SRES=[];
+const nrm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+function flatS(o,out){if(typeof o==='string')out.push(o);else if(Array.isArray(o))o.forEach(x=>flatS(x,out));else if(o&&typeof o==='object')Object.keys(o).forEach(k=>{if(k!=='mcq')flatS(o[k],out)});return out}
+const SKIND={chapter:'معيار',learn:'شرح',mem:'احفظ',mcq:'MCQ',book:'Study Text',kit:'Exam Kit',eas:'مصري',gloss:'مصطلح',note:'ملاحظة'};
+function sBuild(){
+  const L=[],add=(k,title,text,act,d)=>{text=String(text||'').trim();if(text.length>1)L.push({k,title,text,n:nrm(text+' '+title),act,d})};
+  CH.filter(c=>c.id<100).forEach(c=>{
+    add('chapter',c.title,c.title+' — '+c.ar+' — '+c.std,'openCh',{id:c.id});
+    if(c.sum){add('learn',c.title,c.sum.en,'openCh',{id:c.id,s:'learn'});add('learn',c.title,c.sum.ar,'openCh',{id:c.id,s:'learn'})}
+    c.mem.forEach(m=>add('mem',c.title,m[0]+' — '+m[1],'openCh',{id:c.id,s:'mem'}));
+    c.mcq.forEach(q=>add('mcq',c.title,q[0]+' | '+q[1].join(' | ')+(q[3]?' | '+q[3]:''),'openCh',{id:c.id,s:'q'}));
+    const b=bookCh(c.id);[['roundup','Roundup'],['quiz','Quick Quiz'],['answers','Quick Quiz answers']].forEach(([f,nm])=>{if(b[f])paras(b[f]).forEach(t=>add('book',c.title+' · '+nm,t,'openCh',{id:c.id,s:f==='roundup'?'learn':'book'}))});
+  });
+  (window.EAS||[]).forEach(e=>{const t=(e.tag||'EAS '+e.n)+' — '+e.ar;flatS(e,[]).forEach(x=>add('eas',t,x,'openEas',{n:e.n}));const c=chById(100+e.n);if(c)c.mcq.forEach(q=>add('mcq',t,q[0]+' | '+q[1].join(' | ')+(q[3]?' | '+q[3]:''),'openEas',{n:e.n,s:'q'}))});
+  BK.kit.forEach(k=>{const t='Exam Kit Q'+k.n+' — '+k.title;[k.q,k.a].forEach(x=>paras(x).forEach(p=>add('kit',t,p,'openKit',{n:k.n})))});
+  Object.entries(window.GLOSS||{}).forEach(([k,v])=>{if(typeof v==='string')add('gloss',k,k+' = '+v,null,null)});
+  return L;
+}
+function sRun(q){
+  const box=document.getElementById('sres');q=q.trim();
+  if(q.length<2){box.innerHTML='<div class="muted small" style="padding:8px 2px">اكتب كلمة أو أكتر من حرفين — بيدور في الشرح والأسئلة والكتب والمعايير المصرية والمصطلحات وملاحظاتك.</div>';SRES=[];return}
+  if(!SIDX)SIDX=sBuild();
+  const toks=nrm(q).split(/\s+/).filter(Boolean),res=[];
+  const notes=Object.keys(DB.notes).map(k=>({k:'note',title:keyName(k),text:DB.notes[k],n:nrm(DB.notes[k]),act:k[0]==='e'?'openEas':'openCh',d:k[0]==='e'?{n:+k.slice(1)}:{id:+k}}));
+  const order={chapter:0,note:1,learn:3,mem:4,mcq:5,eas:6,book:7,kit:8,gloss:9},seen=new Set();
+  notes.concat(SIDX).forEach(r=>{if(!toks.every(t=>r.n.includes(t)))return;const key=r.k+r.title+r.text.slice(0,60);if(seen.has(key))return;seen.add(key);
+    r.sc=(order[r.k]||9)*10+(nrm(r.title).includes(toks[0])?0:5)+Math.min(9,r.text.length/400);res.push(r)});
+  res.sort((a,b)=>a.sc-b.sc);SRES=res.slice(0,50);
+  const hl=t=>{let h=esc(t);toks.forEach(w=>{try{h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')}catch(e){}});return h};
+  box.innerHTML=SRES.length?'<div class="muted small" style="margin:2px 2px 8px">'+res.length+' نتيجة'+(res.length>50?' (أول 50)':'')+'</div>'+SRES.map((r,i)=>{const lc=r.text.toLowerCase(),at=Math.max(0,lc.indexOf(toks[0]));const st=Math.max(0,at-40),sn=(st?'…':'')+r.text.slice(st,st+170).replace(/\s+/g,' ')+(r.text.length>st+170?'…':'');
+    return '<button class="sres" '+(r.act?'data-act="sGo" data-i="'+i+'"':'disabled')+'><div><span class="sk">'+SKIND[r.k]+'</span><span class="sn en">'+esc(r.title)+'</span></div><div class="ss">'+hl(sn)+'</div></button>'}).join(''):'<div class="note">مفيش نتائج لـ «'+esc(q)+'». جرّب كلمة تانية أو بالإنجليزي.</div>';
+}
+function sOpen(){const o=document.getElementById('srch');o.hidden=false;const i=document.getElementById('sq');i.focus();sRun(i.value);try{history.pushState({g:1,s:1},'')}catch(e){}}
+function sClose(){document.getElementById('srch').hidden=true}
+(function(){let t=0;const i=document.getElementById('sq');
+  i.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>sRun(i.value),180)});
+  document.getElementById('srchBtn').addEventListener('click',sOpen);
+})();
+
+/* ---------- daily reminder ---------- */
+function streak(){let n=0,d=todayN();if(!DB.days[d])d--;while(DB.days[d]){n++;d--}return n}
+function remDue(){if(!DB.rem||!DB.rem.on)return false;const[h,m]=DB.rem.t.split(':').map(Number),now=new Date();return !DB.days[todayN()]&&(now.getHours()*60+now.getMinutes()>=h*60+m)}
+function remBanner(){
+  if(!remDue())return '';
+  const due=srDue().length;
+  return '<div class="card" style="margin-bottom:12px;border-color:#d99a00"><div class="row" style="align-items:center"><div class="grow"><b>⏰ لسه ما ذاكرتش النهارده</b><div class="small muted">'+(streak()?'🔥 سلسلتك '+streak()+' يوم — ماتكسرهاش!':'ابدأ ولو 10 دقايق.')+'</div></div>'+(due?'<button class="btn pri" data-act="srStart">🔁 مراجعة ('+due+')</button>':'')+'</div></div>';
+}
+function remCard(){
+  const r=DB.rem,sk=streak(),perm=window.Notification?Notification.permission:'unsupported';
+  return '<div class="card"><b>⏰ تذكير يومي</b><div class="small muted" style="margin:4px 0 8px">🔥 '+sk+' يوم متتالي من المذاكرة</div><div class="row" style="align-items:center;gap:12px"><label class="row" style="align-items:center;gap:8px;gap:8px"><input type="checkbox" id="ron" data-act="remOn" '+(r.on?'checked':'')+'> فعّل التذكير</label><div class="field"><label for="rt">الميعاد</label><input id="rt" type="time" data-act="remTime" value="'+esc(r.t)+'" style="font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px"></div></div>'
+   +'<div class="small muted" style="margin-top:8px">'+(perm==='granted'?'الإشعارات مسموحة. الإشعار بيظهر لو ما ذاكرتش بعد الميعاد (بيشتغل لما البرنامج يتفتح، ولو مثبّته على الموبايل ممكن يوصل وهو مقفول — حسب نظام الأندرويد).':perm==='denied'?'الإشعارات مرفوضة من إعدادات المتصفح، فالتذكير هيظهر جوه البرنامج بس لما تفتحه.':'هيطلب إذن الإشعارات أول ما تفعّله. من غير الإذن التذكير بيظهر جوه البرنامج بس.')+'</div></div>';
+}
+function remSync(){
+  try{const cfg=JSON.stringify({on:DB.rem.on,t:DB.rem.t,last:Math.max(0,...Object.keys(DB.days).map(Number)),shown:DB.rem.shown||0});
+    if(window.caches)caches.open('dipifr-meta').then(c=>c.put('rem.json',new Response(cfg)));
+    if(DB.rem.on&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>{if(r.periodicSync)r.periodicSync.register('daily-reminder',{minInterval:6*3600*1000}).catch(()=>{})})}catch(e){}
+}
+function remCheck(){
+  if(!remDue()||DB.rem.shown===todayN())return;
+  if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker){
+    navigator.serviceWorker.ready.then(r=>r.showNotification('Dip IFRS ⏰',{body:streak()?'🔥 سلسلتك '+streak()+' يوم — ذاكر النهارده عشان ماتتكسرش':'لسه ما ذاكرتش النهارده. ولو 10 دقايق!',icon:'icons/icon-192.png',tag:'daily'}).then(()=>{DB.rem.shown=todayN();save();remSync()})).catch(()=>{});
+  }
+  if(S.tab==='std'&&!S.chId&&!S.view&&!S.eas)render();
+}
+setInterval(()=>{remSync();remCheck()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){remSync();remCheck()}});setTimeout(()=>{remSync();remCheck()},1500);
 
 /* ---------- runner ---------- */
 function startTimer(sec,onEnd){
@@ -2658,8 +2757,8 @@ const A={
  async pdfOff(d,el){const n=PGN[+d.id-1],c=('0'+d.id).slice(-2),st=$('#pdfst');let ok=0;el.disabled=true;for(let k=1;k<=n;k++){try{const r=await fetch('pdf/'+c+'/'+('0'+k).slice(-2)+'.webp');if(r.ok)ok++}catch(e){}st.textContent='تحميل '+k+' / '+n+'…'}st.textContent=ok===n?'تم ✓ الفصل متاح أوفلاين':'اتحمّل '+ok+' من '+n+' (تأكد من النت وجرب تاني)';el.disabled=false},
  kitAr(){S.kitAr=!S.kitAr; if(S.run) keep2(); else keep(()=>render())},
  toggleAr(d){S.showAr[d.id]=!S.showAr[d.id];keep(()=>render())},
- studied(d){DB.studied[d.id]=!DB.studied[d.id];save();render()},
- memTog(d){const a=DB.mem[d.id]=DB.mem[d.id]||[],i=+d.i,k=a.indexOf(i);if(k>=0)a.splice(k,1);else a.push(i);save();render()},
+ studied(d){DB.studied[d.id]=!DB.studied[d.id];if(DB.studied[d.id])touch();save();render()},
+ memTog(d){touch();const a=DB.mem[d.id]=DB.mem[d.id]||[],i=+d.i,k=a.indexOf(i);if(k>=0)a.splice(k,1);else a.push(i);save();render()},
  pick(d){S.p.ans[S.p.i]=+d.i;render()},
  pNext(){S.p.i++;render();scrollTo(0,0)},pPrev(){S.p.i--;render()},
  pFinish(){const c=curCh();const sc=c.mcq.reduce((a,x,i)=>a+(S.p.ans[i]===x[2]?1:0),0);const m=DB.mcq[c.id]||{best:0,total:c.mcq.length};m.best=Math.max(m.best,sc);m.total=c.mcq.length;DB.mcq[c.id]=m;
@@ -2671,6 +2770,11 @@ const A={
  async trPara(d,el){const box=el.nextElementSibling,txt=PARA_STORE[d.t];if(!box.hidden&&box.dataset.ok){box.hidden=true;return}box.hidden=false;box.textContent='بترجم…';
    try{box.textContent=await aiTr(txt,'t');box.dataset.ok='1'}catch(e){box.innerHTML=fallbackHtml(txt)}},
  closeSheet,
+ bmTog(d,el){const k=d.k;if(DB.bm[k])delete DB.bm[k];else DB.bm[k]=1;save();el.classList.toggle('pri',!!DB.bm[k]);el.textContent=DB.bm[k]?'★ محفوظ':'☆ احفظ للرجوع';el.setAttribute('aria-pressed',String(!!DB.bm[k]))},
+ sGo(d){const r=SRES[+d.i];if(!r)return;sClose();if(r.act==='openKit')A.openKit(r.d);else if(r.act==='openEas'){A.openEas(r.d);if(r.d.s){S.sub=r.d.s;render()}}else if(r.act==='openCh'){A.openCh(r.d);if(+r.d.id<100&&r.d.s){S.sub=r.d.s;render()}else if(r.d.s){S.sub=r.d.s;render()}}},
+ sClose(){sClose()},
+ remOn(d,el){DB.rem.on=!!el.checked;save();if(DB.rem.on&&window.Notification&&Notification.permission==='default'){try{Notification.requestPermission().then(()=>{remSync();render()})}catch(e){}}remSync();render()},
+ remTime(d,el){if(/^\d\d:\d\d$/.test(el.value)){DB.rem.t=el.value;DB.rem.shown=0;save();remSync()}},
  openKit(d){S.tab='std';S.view={kit:+d.n};render();scrollTo(0,0)},
  closeKit(){S.view=null;render()},
  startKit(d){startWritten([{kind:'kit',n:+d.n}],0)},
@@ -2710,7 +2814,7 @@ const A={
  planClear(){if(DB.plan){delete DB.plan.date;save();render()}},
  srStart(){const it=shuffle(srDue()).slice(0,30);if(it.length)startMcqRun(it,0,'مراجعة')},
  weakRun(d){const c=chById(+d.id);if(!c)return;const w=DB.wrong[c.id]||[];const idx=c.mcq.map((q,i)=>i);const ord=[...shuffle(idx.filter(i=>w.includes(i))),...shuffle(idx.filter(i=>!w.includes(i)))].slice(0,12);startMcqRun(ord.map(i=>({ch:c.id,i})),0,'')},
- reset(){confirmDlg('تمسح كل التقدم والترجمات المحفوظة؟',()=>{DB={studied:{},mcq:{},mem:{},kit:{},mock:{},quiz:{},tr:{},wrong:{},sr:{},stat:{},plan:DB.plan};save();render()})}
+ reset(){confirmDlg('تمسح كل التقدم والترجمات المحفوظة؟',()=>{DB={studied:{},mcq:{},mem:{},kit:{},mock:{},quiz:{},tr:{},wrong:{},sr:{},stat:{},plan:DB.plan,bm:DB.bm,notes:DB.notes,days:{},rem:DB.rem};save();render()})}
 };
 function stopRunKeepSheet(){clearInterval(S.run.iv);S.run=null;$('#runner').hidden=true;$('#runner').innerHTML='';render()}
 let dlgCb=null;
@@ -2721,7 +2825,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
   const f=A[el.dataset.act]; if(f){ if(el.tagName==='SELECT'||el.tagName==='INPUT') return; f(el.dataset,el) }
 });
-document.addEventListener('change',e=>{const el=e.target.closest('[data-act]'); if(!el) return; if(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='number'||el.type==='date'){const f=A[el.dataset.act]; if(f) f(el.dataset,el)}});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-act]'); if(!el) return; if(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='number'||el.type==='date'||el.type==='time'){const f=A[el.dataset.act]; if(f) f(el.dataset,el)}});
 $('#fab').addEventListener('click',()=>{const t=lastSel; $('#fab').classList.remove('show'); showText(t)});
 (function(){
   const root=document.documentElement,btn=document.getElementById('themeBtn'),meta=document.querySelector('meta[name="theme-color"]');
@@ -2739,6 +2843,7 @@ const xbk=document.getElementById('xbk');let tm=0;
 const arm=()=>{if(history.state&&history.state.g)return;try{history.pushState({g:1},'')}catch(e){}};
 ['click','pointerup','touchend','keydown'].forEach(t=>addEventListener(t,arm,true));
 addEventListener('popstate',()=>{
+  const _sr=document.getElementById('srch');if(_sr&&!_sr.hidden){_sr.hidden=true;try{history.pushState({g:1},'')}catch(e){}return}
   if(sheet.classList.contains('open')){closeSheet();try{history.pushState({g:1},'')}catch(e){}return}
   /* first back lands on the base entry: warn; a second back then leaves the app natively */
   xbk.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>xbk.classList.remove('on'),2500);
