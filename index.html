@@ -215,7 +215,35 @@ header.top .themebtn:active{transform:scale(.92)}
 .sres mark{background:#ffe58a;color:#222;border-radius:3px;padding:0 1px}
 textarea.note-ta{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:84px;resize:vertical}
 .bmk{color:#d99a00;margin-inline-end:4px}
-.dpr{display:flex;align-items:center;gap:6px}.dpf{font:inherit;text-align:center;padding:9px 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px;box-sizing:border-box}
+
+.cc{padding:16px}
+.cch{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cci{flex:none;width:38px;height:38px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.cct{font-weight:800;font-size:1.02rem;line-height:1.25}.ccs{font-size:.8rem;color:var(--muted);margin-top:1px}
+.cch .grow{min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.kpi{background:var(--surface2);border-radius:12px;padding:10px 6px;text-align:center}
+.kpi b{display:block;font-family:var(--f-num);font-size:1.25rem;line-height:1.2}.kpi span{font-size:.72rem;color:var(--muted)}
+.kpi.hot b{color:var(--accent)}
+.tk{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--surface2);border:1px solid transparent;border-radius:12px;padding:10px 12px;margin-bottom:8px;color:var(--ink);font:inherit}
+.tk:active{border-color:var(--accent)}
+.tk .ti{flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.tk .tb{min-width:0;flex:1}.tk .tt{font-weight:700;font-size:.9rem;line-height:1.35}.tk .tm{font-size:.75rem;color:var(--muted)}
+.tk .tg{flex:none;font-size:.72rem;font-weight:700;background:var(--surface);border-radius:8px;padding:2px 8px;color:var(--muted);font-family:var(--f-num)}
+.cbar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:6px 0}.cbar i{display:block;height:100%;border-radius:99px;background:var(--accent)}.cbar.bad i{background:var(--bad)}
+.alert{border-radius:12px;padding:9px 12px;font-size:.84rem;line-height:1.5;margin-top:10px}
+.alert.bad{background:var(--bad-soft);color:var(--bad)}.alert.good{background:var(--good-soft);color:var(--good)}.alert.info{background:var(--surface2);color:var(--muted)}
+.sw{position:relative;display:inline-block;width:46px;height:26px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;z-index:2;cursor:pointer}
+.sw i{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:background .2s}
+.sw i::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+i{background:var(--accent)}.sw input:checked+i::after{transform:translateX(-20px)}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--warn-soft);color:var(--warn);border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:700}
+.rrow{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.big{font-family:var(--f-num);font-size:2rem;font-weight:700;line-height:1}
+.tk .cbar{background:var(--surface)}
+.lst{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--surface2);border:0;border-radius:12px;padding:10px 12px;margin-bottom:8px;color:var(--ink);font:inherit}
+.dpr{align-self:flex-start;display:flex;align-items:center;gap:6px}.dpf{font:inherit;text-align:center;padding:9px 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px;box-sizing:border-box}
 :root[data-theme="dark"] .inp,:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:var(--surface2);color:var(--ink);border-color:var(--line)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .inp,:root:not([data-theme="light"]) input,:root:not([data-theme="light"]) select,:root:not([data-theme="light"]) textarea{background:var(--surface2);color:var(--ink);border-color:var(--line)}}
 /* ===== Premium polish: cards + screen transitions ===== */
@@ -2506,34 +2534,45 @@ function coachBanner(){
   if(due)h+='<button class="btn pri" data-act="srStart">🔁 مراجعة اليوم ('+due+')</button>';
   return h+'</div></div>';
 }
+function cHead(ic,t,sub,right){return '<div class="cch"><span class="cci">'+ic+'</span><div class="grow"><div class="cct">'+t+'</div>'+(sub?'<div class="ccs">'+sub+'</div>':'')+'</div>'+(right||'')+'</div>'}
+function taskRow(t){
+  const ic={study:'📖',mcq:'✅',kit:'✍️',mock:'🧪'}[t.k],mn=t.m>=90?fmtM(t.m):t.m+' د';
+  let act,ds,tt,mm;
+  if(t.k==='study'){act='openCh';ds=' data-id="'+t.c.id+'"';tt=t.c.title;mm='ذاكر المعيار'}
+  else if(t.k==='mcq'){act='startMcq';ds=' data-id="'+t.c.id+'"';tt=t.c.title;mm='حل '+t.c.mcq.length+' سؤال MCQ'}
+  else if(t.k==='kit'){const k=kitBy(t.n);act='startKit';ds=' data-n="'+t.n+'"';tt='Q'+t.n+' — '+(k?k.title:'');mm='سؤال Exam Kit بالوقت (شامل التصحيح)'}
+  else{act='startMock';ds=' data-n="'+t.n+'"';tt='Mock '+t.n;mm='امتحان تجريبي كامل'}
+  return '<button class="tk" data-act="'+act+'"'+ds+'><span class="ti">'+ic+'</span><span class="tb"><div class="tt en">'+esc(tt)+'</div><div class="tm">'+mm+'</div></span><span class="tg">'+mn+'</span></button>';
+}
 function coachCard(){
   const due=srDue(),pl=planInfo(),t=todayN();
-  let h='<div class="card"><b>🔁 مراجعة اليوم</b>';
   const sched=Object.values(DB.sr||{}),next=sched.filter(e=>e.d>t).sort((a,b)=>a.d-b.d)[0];
-  if(due.length)h+='<div class="small muted" style="margin:6px 0">'+due.length+' سؤال جه ميعاد مراجعتهم (الأسئلة اللي غلطت فيها بترجع بعد يوم ثم 3 ثم 7 ثم 14 ثم 30 يوم).</div><button class="btn pri" data-act="srStart">ابدأ المراجعة</button>';
-  else h+='<div class="small muted" style="margin-top:6px">'+(sched.length?'مفيش مراجعة النهارده'+(next?' — الجاية بعد '+(next.d-t)+' يوم':''):'لسه مفيش أسئلة للمراجعة. الأسئلة اللي هتغلط فيها هتظهر هنا تلقائيًا.')+'</div>';
+  let h='<div class="card cc">'+cHead('🔁','مراجعة اليوم','الأسئلة اللي غلطت فيها بترجع بعد 1 ثم 3 ثم 7 ثم 14 ثم 30 يوم');
+  if(due.length)h+='<div class="rrow"><div><div class="big">'+due.length+'</div><div class="ccs">سؤال جه ميعاده</div></div><span class="grow"></span><button class="btn pri" data-act="srStart">ابدأ المراجعة ←</button></div>';
+  else h+='<div class="alert info" style="margin-top:0">'+(sched.length?'✓ مفيش مراجعة النهارده'+(next?' — الجاية بعد '+(next.d-t)+' يوم':''):'لسه مفيش أسئلة للمراجعة. الأسئلة اللي هتغلط فيها هتظهر هنا تلقائيًا.')+'</div>';
   h+='</div>';
-  h+='<div class="card"><b>📅 خطة الامتحان</b><div class="row" style="margin-top:8px"><div class="field grow"><label for="pdy">تاريخ الامتحان (سنة / شهر / يوم)</label>'+dateFields((DB.plan&&DB.plan.date)||'')+'</div><div class="field"><label for="pm">وقت المذاكرة يوميًا</label><select id="pm" data-act="planMin">'+[30,60,90,120,180].map(v=>'<option value="'+v+'"'+(((DB.plan&&DB.plan.mins)||60)===v?' selected':'')+'>'+v+' دقيقة</option>').join('')+'</select></div></div>';
+  h+='<div class="card cc">'+cHead('📅','خطة الامتحان',pl&&pl.left>0?'باقي '+pl.left+' يوم':'حدّد تاريخ امتحانك');
+  h+='<div class="row" style="align-items:flex-end;gap:12px"><div class="field grow"><label for="pdy" class="small muted">تاريخ الامتحان</label>'+dateFields((DB.plan&&DB.plan.date)||'')+'</div><div class="field"><label for="pm" class="small muted">مذاكرة يوميًا</label><select id="pm" data-act="planMin">'+[30,60,90,120,180].map(v=>'<option value="'+v+'"'+(((DB.plan&&DB.plan.mins)||60)===v?' selected':'')+'>'+(v>=60?v/60+' ساعة':v+' د')+(v===90?'':'')+'</option>').join('').replace('1.5 ساعة','ساعة ونص')+'</select></div></div>';
   if(pl){
-    if(pl.left<0)h+='<div class="small muted" style="margin-top:8px">الامتحان عدّى. اتمنى لك التوفيق! غيّر التاريخ لو في موعد جديد.</div>';
-    else if(pl.left===0)h+='<div class="small" style="margin-top:8px">الامتحان النهارده 🎯 — راجع الأخطاء وخد نفس عميق.</div>';
+    if(pl.left<0)h+='<div class="alert info">الامتحان عدّى. اتمنى لك التوفيق! غيّر التاريخ لو في موعد جديد.</div>';
+    else if(pl.left===0)h+='<div class="alert good">الامتحان النهارده 🎯 — راجع الأخطاء وخد نفس عميق.</div>';
     else{
-      h+='<div class="row" style="margin-top:10px;align-items:center"><div class="score num">'+pl.left+'</div><div class="small muted">يوم باقي · '+pl.un.length+' معيار لسه ما اتذاكرش</div></div>';
-      if(pl.revWeek)h+='<div class="small" style="margin-top:8px"><b>أسبوع المراجعة:</b> حل امتحان تجريبي كامل واحد على الأقل، وراجع أخطاءك يوميًا.</div><div class="row" style="margin-top:8px"><button class="btn" data-act="goExam">افتح الامتحانات</button></div>';
+      const ok=pl.total<=pl.avail,fill=Math.min(100,pct(pl.total,Math.max(1,pl.avail)));
+      h+='<div class="kpis"><div class="kpi hot"><b>'+pl.left+'</b><span>يوم باقي</span></div><div class="kpi"><b>'+Math.round(pl.total/60)+'</b><span>ساعة متبقية</span></div><div class="kpi"><b>'+Math.round(pl.avail/60)+'</b><span>ساعة متاحة</span></div></div>';
+      h+='<div class="cbar'+(ok?'':' bad')+'"><i style="width:'+fill+'%"></i></div><div class="ccs">المطلوب ÷ المتاح: '+fill+'% · '+pl.un.length+' معيار لسه ما اتذاكرش</div>';
+      if(pl.revWeek)h+='<div class="alert info"><b>أسبوع المراجعة:</b> حل امتحان تجريبي كامل واحد على الأقل، وراجع أخطاءك يوميًا.</div><div class="row" style="margin-top:8px"><button class="btn" data-act="goExam">افتح الامتحانات</button></div>';
       else if(pl.today.length){
-        h+='<div class="small" style="margin-top:8px"><b>المطلوب النهارده (حوالي '+fmtM(pl.used)+'):</b></div><div class="stack" style="margin-top:6px">'+pl.today.map(taskBtn).join('')+'</div>';
-        if(pl.today.length===1&&pl.today[0].m>pl.mins)h+='<div class="small muted" style="margin-top:6px">المهمة دي أطول من وقتك اليومي، قسّمها على أكتر من يوم.</div>';
-        h+='<div class="card" style="margin-top:10px;background:var(--surface2)"><div class="small"><b>إجمالي المتبقي: '+fmtM(pl.total)+'</b> · المتاح لك: '+fmtM(pl.avail)+'</div><div class="small muted" style="margin-top:4px">مذاكرة المعايير '+fmtM(pl.by.study)+' · حل MCQ '+fmtM(pl.by.mcq)+' · أسئلة Exam Kit '+fmtM(pl.by.kit)+' · امتحانات تجريبية '+fmtM(pl.by.mock)+'</div>';
-        if(pl.total>pl.avail)h+='<div class="small" style="margin-top:6px;color:var(--bad,#b3261e)">⚠ الوقت مش كفاية: محتاج حوالي '+pl.need+' دقيقة يوميًا (وقتك '+pl.mins+'). زوّد الوقت اليومي أو أجّل الامتحان أو قلّل الأسئلة.</div>';
-        else{const need=Math.ceil(pl.total/pl.mins),spare=pl.days-need;h+='<div class="small" style="margin-top:6px;color:var(--ok,#0e6b5b)">✓ الخطة تكفي — هتخلص كل حاجة قبل الامتحان بحوالي '+Math.max(0,spare)+' يوم (ده غير أسبوع المراجعة الأخير ومراجعة الأخطاء).</div>'}
-        h+='</div>';
-      } else h+='<div class="small" style="margin-top:8px">خلّصت كل المعايير ✓ — ركّز على المراجعة والامتحانات التجريبية.</div>';
-      h+='<div class="row" style="margin-top:8px"><button class="btn sm ghost" data-act="planClear">مسح الخطة</button></div>';
+        h+='<div style="margin-top:14px"><div class="small" style="margin-bottom:8px"><b>المطلوب النهارده</b> <span class="muted">· حوالي '+fmtM(pl.used)+'</span></div>'+pl.today.map(taskRow).join('')+'</div>';
+        if(pl.today.length===1&&pl.today[0].m>pl.mins)h+='<div class="ccs">المهمة دي أطول من وقتك اليومي، قسّمها على أكتر من يوم.</div>';
+        h+='<div class="ccs" style="margin-top:8px">مذاكرة المعايير '+fmtM(pl.by.study)+' · MCQ '+fmtM(pl.by.mcq)+' · Exam Kit '+fmtM(pl.by.kit)+' · امتحانات '+fmtM(pl.by.mock)+'</div>';
+        if(!ok)h+='<div class="alert bad">⚠ الوقت مش كفاية: محتاج حوالي '+pl.need+' دقيقة يوميًا (وقتك '+pl.mins+'). زوّد الوقت اليومي أو أجّل الامتحان.</div>';
+        else{const need=Math.ceil(pl.total/pl.mins),spare=pl.days-need;h+='<div class="alert good">✓ الخطة تكفي — هتخلص قبل الامتحان بحوالي '+Math.max(0,spare)+' يوم (غير أسبوع المراجعة الأخير).</div>'}
+      } else h+='<div class="alert good">خلّصت كل المهام ✓ — ركّز على المراجعة والامتحانات التجريبية.</div>';
+      h+='<div class="row" style="margin-top:10px"><button class="btn sm ghost" data-act="planClear">مسح الخطة</button></div>';
     }
-  } else h+='<div class="small muted" style="margin-top:8px">حدّد تاريخ امتحانك وأنا أحسب لك وقت مذاكرة المعايير وحل أسئلتها (MCQ وExam Kit) والامتحانات التجريبية، وأقول لك المطلوب كل يوم.</div>';
+  } else h+='<div class="alert info">هحسب لك وقت مذاكرة المعايير وحل أسئلتها والامتحانات التجريبية، وأقول لك المطلوب كل يوم.</div>';
   return h+'</div>';
 }
-
 function dateFields(v){
   const [y,m,d]=(v||'').split('-');
   const f=(id,ph,len,val,w)=>'<input id="'+id+'" class="dpf" data-pd="'+id+'" inputmode="numeric" autocomplete="off" maxlength="'+len+'" placeholder="'+ph+'" value="'+esc(val||'')+'" aria-label="'+ph+'" style="width:'+w+'">';
@@ -2564,11 +2603,10 @@ function dateFields(v){
 })();
 function weakCard(){
   const rows=Object.entries(DB.stat||{}).map(([id,s])=>({c:chById(+id),s,a:pct(s.r,s.t)})).filter(x=>x.c&&x.s.t>=3).sort((a,b)=>a.a-b.a||b.s.t-a.s.t).slice(0,6);
-  let h='<div class="card"><b>🎯 نقاط الضعف</b>';
-  if(!rows.length)return h+'<div class="small muted" style="margin-top:6px">حل 3 أسئلة على الأقل من أي معيار وهيظهر لك ترتيب أضعف المعايير هنا.</div></div>';
-  h+='<div class="small muted" style="margin:6px 0">مرتبة من الأضعف (حسب نسبة الإجابات الصح في كل محاولاتك).</div><div class="stack">';
-  rows.forEach(x=>{h+='<div><div class="row" style="align-items:center"><div class="grow en small"><b>'+(x.c.eas?'':x.c.id+'. ')+esc(x.c.title)+'</b></div><span class="pill num '+(x.a>=70?'ok':'wr')+'">'+x.a+'%</span></div><div class="prog" style="margin:4px 0"><i style="width:'+x.a+'%"></i></div><div class="row" style="align-items:center"><span class="small muted num">'+x.s.r+' صح من '+x.s.t+' · أخطاء حالية: '+((DB.wrong[x.c.id]||[]).length)+'</span><button class="btn sm" data-act="weakRun" data-id="'+x.c.id+'">تمرّن (12 سؤال)</button></div></div>'});
-  return h+'</div></div>';
+  let h='<div class="card cc">'+cHead('🎯','نقاط الضعف','مرتبة من الأضعف حسب نسبة الإجابات الصح');
+  if(!rows.length)return h+'<div class="alert info" style="margin-top:0">حل 3 أسئلة على الأقل من أي معيار وهيظهر لك ترتيب أضعف المعايير هنا.</div></div>';
+  rows.forEach(x=>{const wr=(DB.wrong[x.c.id]||[]).length;h+='<div class="tk" style="display:block;cursor:default"><div class="row" style="align-items:center;gap:8px"><div class="grow en small tt" style="min-width:0">'+(x.c.eas?'':x.c.id+'. ')+esc(x.c.title)+'</div><span class="pill num '+(x.a>=70?'ok':'wr')+'">'+x.a+'%</span></div><div class="cbar '+(x.a>=70?'':'bad')+'"><i style="width:'+x.a+'%"></i></div><div class="row" style="align-items:center;gap:8px"><span class="tm grow num">'+x.s.r+' صح من '+x.s.t+(wr?' · '+wr+' خطأ حالي':'')+'</span><button class="btn sm" data-act="weakRun" data-id="'+x.c.id+'">تمرّن 12 سؤال</button></div></div>'});
+  return h+'</div>';
 }
 
 /* ---------- progress ---------- */
@@ -2592,7 +2630,7 @@ function keyName(k){if(k[0]==='e'){const e=EASBY(+k.slice(1));return e?(e.tag||'
 function keyOpen(k){return k[0]==='e'?'data-act="openEas" data-n="'+k.slice(1)+'"':'data-act="openCh" data-id="'+k+'"'}
 function savedCard(){
   const ks=[...new Set([...Object.keys(DB.bm),...Object.keys(DB.notes)])];if(!ks.length)return '';
-  return '<div class="card"><b>⭐ المحفوظات وملاحظاتي</b><div class="stack" style="margin-top:8px">'+ks.map(k=>{const n=(DB.notes[k]||'').trim();return '<button class="kitcard" '+keyOpen(k)+'><span class="grow"><div class="en">'+(DB.bm[k]?'<span class="bmk">★</span>':'')+'<b>'+esc(keyName(k))+'</b></div>'+(n?'<div class="small muted" style="margin-top:2px">📝 '+esc(n.length>90?n.slice(0,90)+'…':n)+'</div>':'')+'</span></button>'}).join('')+'</div></div>';
+  return '<div class="card cc">'+cHead('⭐','المحفوظات وملاحظاتي',ks.length+' عنصر')+ks.map(k=>{const n=(DB.notes[k]||'').trim();return '<button class="lst" '+keyOpen(k)+'><span class="grow" style="min-width:0"><div class="en small"><b>'+(DB.bm[k]?'<span class="bmk">★</span>':'')+esc(keyName(k))+'</b></div>'+(n?'<div class="ccs" style="margin-top:2px">📝 '+esc(n.length>90?n.slice(0,90)+'…':n)+'</div>':'')+'</span></button>'}).join('')+'</div>';
 }
 (function(){let tm=0,pend={};
   const flush=()=>{clearTimeout(tm);Object.keys(pend).forEach(k=>{const v=pend[k].trim();if(v)DB.notes[k]=pend[k];else delete DB.notes[k]});pend={};save()};
@@ -2650,9 +2688,9 @@ function remBanner(){
   return '<div class="card" style="margin-bottom:12px;border-color:#d99a00"><div class="row" style="align-items:center"><div class="grow"><b>⏰ لسه ما ذاكرتش النهارده</b><div class="small muted">'+(streak()?'🔥 سلسلتك '+streak()+' يوم — ماتكسرهاش!':'ابدأ ولو 10 دقايق.')+'</div></div>'+(due?'<button class="btn pri" data-act="srStart">🔁 مراجعة ('+due+')</button>':'')+'</div></div>';
 }
 function remCard(){
-  const r=DB.rem,sk=streak(),perm=window.Notification?Notification.permission:'unsupported';
-  return '<div class="card"><b>⏰ تذكير يومي</b><div class="small muted" style="margin:4px 0 8px">🔥 '+sk+' يوم متتالي من المذاكرة</div><div class="row" style="align-items:center;gap:12px"><label class="row" style="align-items:center;gap:8px;gap:8px"><input type="checkbox" id="ron" data-act="remOn" '+(r.on?'checked':'')+'> فعّل التذكير</label><div class="field"><label for="rt">الميعاد</label><input id="rt" type="time" data-act="remTime" value="'+esc(r.t)+'" style="font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px"></div></div>'
-   +'</div>';
+  const r=DB.rem,sk=streak();
+  return '<div class="card cc">'+cHead('⏰','تذكير يومي','لو ما ذاكرتش بعد الميعاد',(sk?'<span class="chip">🔥 '+sk+' يوم</span>':''))
+   +'<div class="row" style="align-items:center;gap:12px"><label class="sw"><input type="checkbox" id="ron" data-act="remOn" aria-label="فعّل التذكير" '+(r.on?'checked':'')+'><i></i></label><span class="grow small">'+(r.on?'التذكير شغّال':'التذكير مقفول')+'</span><div class="field"><label for="rt" class="small muted">الميعاد</label><input id="rt" type="time" data-act="remTime" value="'+esc(r.t)+'" style="font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px"></div></div></div>';
 }
 function remSync(){
   try{const cfg=JSON.stringify({on:DB.rem.on,t:DB.rem.t,last:Math.max(0,...Object.keys(DB.days).map(Number)),shown:DB.rem.shown||0});
