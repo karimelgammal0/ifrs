@@ -2313,7 +2313,7 @@ function chBadge(c){
 
 /* ---------- views ---------- */
 function viewStd(){
-  let h=remBanner()+coachBanner();
+  let h=coachBanner();
   ['A','B','C','D'].forEach(p=>{
     h+='<div class="part"><b>'+p+'</b><span>'+esc(PARTS_AR[p])+'</span></div><div class="stack">';
     CH.filter(c=>c.part===p).forEach(c=>{
@@ -2613,7 +2613,7 @@ function weakCard(){
 function viewProg(){
   const st=Object.keys(DB.studied).filter(k=>DB.studied[k]).length, mm=Object.values(DB.mem).reduce((a,x)=>a+x.length,0), mt=CH.reduce((a,c)=>a+c.mem.length,0);
   const att=Object.values(DB.mcq), avg=att.length?Math.round(att.reduce((a,m)=>a+pct(m.best,m.total),0)/att.length):0;
-  let h='<div class="stack">'+coachCard()+remCard()+savedCard()+weakCard()+'<div class="card"><div class="row"><div class="grow"><div class="muted small">معايير اتذاكرت</div><div class="score num">'+st+'<span class="muted" style="font-size:1rem"> / '+CH.length+'</span></div></div><div class="grow"><div class="muted small">متوسط أفضل نتائج MCQ</div><div class="score num">'+avg+'%</div></div></div><div class="prog" style="margin-top:8px"><i style="width:'+pct(st,CH.length)+'%"></i></div><div class="small muted" style="margin-top:8px">نقط محفوظة: '+mm+' من '+mt+'</div></div>';
+  let h='<div class="stack">'+coachCard()+savedCard()+weakCard()+'<div class="card"><div class="row"><div class="grow"><div class="muted small">معايير اتذاكرت</div><div class="score num">'+st+'<span class="muted" style="font-size:1rem"> / '+CH.length+'</span></div></div><div class="grow"><div class="muted small">متوسط أفضل نتائج MCQ</div><div class="score num">'+avg+'%</div></div></div><div class="prog" style="margin-top:8px"><i style="width:'+pct(st,CH.length)+'%"></i></div><div class="small muted" style="margin-top:8px">نقط محفوظة: '+mm+' من '+mt+'</div></div>';
   h+='<div class="card scroll-x"><table class="t ptbl"><thead><tr><th>#</th><th>المعيار</th><th>MCQ</th><th>حفظ</th></tr></thead><tbody>'+CH.map(c=>{const m=DB.mcq[c.id];return '<tr><td class="num">'+c.id+'</td><td class="en"><button class="btn sm ghost" data-act="openCh" data-id="'+c.id+'">'+esc(c.title.length>38?c.title.slice(0,36)+'…':c.title)+'</button></td><td class="num">'+(m?m.best+'/'+m.total:'—')+'</td><td class="num">'+(DB.mem[c.id]||[]).length+'/'+c.mem.length+'</td></tr>'}).join('')+'</tbody></table></div>';
   const kv=Object.entries(DB.kit); if(kv.length) h+='<div class="card"><b>أسئلة Exam Kit اللي حليتها</b><div class="small muted" style="margin-top:6px">'+kv.map(([n,r])=>'Q'+n+': '+r.score+'/25').join(' · ')+'</div></div>';
   h+='<button class="btn" data-act="reset">مسح كل التقدم</button></div>';
@@ -2711,7 +2711,6 @@ function remCheck(){
   }
   if(S.tab==='std'&&!S.chId&&!S.view&&!S.eas)render();
 }
-setInterval(()=>{remSync();remCheck()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){remSync();remCheck()}});setTimeout(()=>{remSync();remCheck()},1500);
 
 /* ---------- runner ---------- */
 function startTimer(sec,onEnd){
