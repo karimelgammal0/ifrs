@@ -2690,7 +2690,14 @@ function remBanner(){
 function remCard(){
   const r=DB.rem,sk=streak();
   return '<div class="card cc">'+cHead('⏰','تذكير يومي','لو ما ذاكرتش بعد الميعاد',(sk?'<span class="chip">🔥 '+sk+' يوم</span>':''))
-   +'<div class="row" style="align-items:center;gap:12px"><label class="sw"><input type="checkbox" id="ron" data-act="remOn" aria-label="فعّل التذكير" '+(r.on?'checked':'')+'><i></i></label><span class="grow small">'+(r.on?'التذكير شغّال':'التذكير مقفول')+'</span><div class="field"><label for="rt" class="small muted">الميعاد</label><input id="rt" type="time" data-act="remTime" value="'+esc(r.t)+'" style="font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px"></div></div></div>';
+   +'<div class="row" style="align-items:center;gap:12px"><label class="sw"><input type="checkbox" id="ron" data-act="remOn" aria-label="فعّل التذكير" '+(r.on?'checked':'')+'><i></i></label><span class="grow small">'+(r.on?'التذكير شغّال':'التذكير مقفول')+'</span><div class="field"><label for="rt" class="small muted">الميعاد</label><input id="rt" type="time" data-act="remTime" value="'+esc(r.t)+'" style="font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px"></div></div>'+remPermRow()+'</div>';
+}
+function remPermRow(){
+  if(!window.Notification)return '<div class="alert info">المتصفح ده مبيدعمش الإشعارات، فالتذكير بيظهر جوه البرنامج بس.</div>';
+  const pm=Notification.permission;
+  if(pm==='granted')return '<div class="row" style="margin-top:10px;align-items:center;gap:8px"><span class="small grow" style="color:var(--good)">✓ الإشعارات مسموحة</span><button class="btn sm" data-act="remTest">🔔 جرّب إشعار الآن</button></div>';
+  if(pm==='denied')return '<div class="alert bad">الإشعارات مقفولة لموقع البرنامج. افتح إعدادات الموقع في كروم (🔒 جنب العنوان ← الأذونات) واسمح بالإشعارات.</div>';
+  return '<div class="row" style="margin-top:10px;align-items:center;gap:8px"><span class="small grow muted">لسه ما سمحتش بالإشعارات</span><button class="btn sm pri" data-act="remPerm">🔔 اسمح بالإشعارات</button></div>';
 }
 function remSync(){
   try{const cfg=JSON.stringify({on:DB.rem.on,t:DB.rem.t,last:Math.max(0,...Object.keys(DB.days).map(Number)),shown:DB.rem.shown||0});
@@ -2867,6 +2874,8 @@ const A={
  sGo(d){const r=SRES[+d.i];if(!r)return;sClose();if(r.act==='openKit')A.openKit(r.d);else if(r.act==='openEas'){A.openEas(r.d);if(r.d.s){S.sub=r.d.s;render()}}else if(r.act==='openCh'){A.openCh(r.d);if(+r.d.id<100&&r.d.s){S.sub=r.d.s;render()}else if(r.d.s){S.sub=r.d.s;render()}}},
  sClose(){sClose()},
  remOn(d,el){DB.rem.on=!!el.checked;save();if(DB.rem.on&&window.Notification&&Notification.permission==='default'){try{Notification.requestPermission().then(()=>{remSync();render()})}catch(e){}}remSync();render()},
+ remPerm(){try{Notification.requestPermission().then(()=>{remSync();render()})}catch(e){}},
+ remTest(){navigator.serviceWorker.ready.then(r=>r.showNotification('Dip IFRS ⏰',{body:'الإشعارات شغّالة ✓',icon:'icons/icon-192.png',tag:'test'})).catch(()=>{})},
  remTime(d,el){if(/^\d\d:\d\d$/.test(el.value)){DB.rem.t=el.value;DB.rem.shown=0;save();remSync()}},
  openKit(d){S.tab='std';S.view={kit:+d.n};render();scrollTo(0,0)},
  closeKit(){S.view=null;render()},
